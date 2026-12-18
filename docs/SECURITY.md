@@ -1,6 +1,6 @@
 # Security model and threat model
 
-Use Cloudwright with trusted developers on dedicated hosts. Review these limits before granting deployment access.
+Use JP Cloud with trusted developers on dedicated hosts. Review these limits before granting deployment access.
 See the [security policy](../SECURITY.md) to report a vulnerability privately.
 
 ## Assets and actors

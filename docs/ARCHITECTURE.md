@@ -1,6 +1,6 @@
 # Architecture
 
-Cloudwright runs 21 Go services, Postgres, Redis, Traefik, MinIO, a container registry and the dashboard on one Docker host.
+JP Cloud runs 21 Go services, Postgres, Redis, Traefik, MinIO, a container registry and the dashboard on one Docker host.
 Compose defines these services. The runtime service creates tenant resources via Docker on the control plane or
 on an [additional server](MULTI_SERVER.md) running the optional node agent.
 

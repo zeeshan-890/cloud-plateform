@@ -83,4 +83,4 @@ Develop locally: `scripts/jp-up.sh --dev` (Linux/macOS) or `.\install.ps1` (Wind
 
 Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for development and pull request guidance. Use an issue for bugs and feature requests. Report vulnerabilities through [private vulnerability reporting](SECURITY.md). Project interactions follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-Cloudwright is licensed under [Apache-2.0](LICENSE). The project is under active development. Check [feature status](docs/FEATURE_STATUS.md) for what has been tested and the [roadmap](docs/ROADMAP.md) for planned work.
+JP Cloud is licensed under [Apache-2.0](LICENSE). The project is under active development. Check [feature status](docs/FEATURE_STATUS.md) for what has been tested and the [roadmap](docs/ROADMAP.md) for planned work.

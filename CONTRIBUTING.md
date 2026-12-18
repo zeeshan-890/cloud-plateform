@@ -1,6 +1,6 @@
-# Contributing to Cloudwright
+# Contributing to JP Cloud
 
-Thanks for helping improve Cloudwright. Bug reports, documentation fixes, tests, and code changes are welcome.
+Thanks for helping improve JP Cloud. Bug reports, documentation fixes, tests, and code changes are welcome.
 
 ## Start here
 
