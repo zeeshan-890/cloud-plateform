@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jp-cloud/runtime/internal/dockerx"
 	"github.com/jp-cloud/runtime/internal/store"
 )
@@ -74,7 +77,12 @@ func (m *Manager) RunJob(ctx context.Context, req JobRequest) (*store.JobRun, er
 	default:
 		return nil, ErrBusy
 	}
+	// The caller may reuse its command and environment as soon as RunJob returns.
+	req.Command = slices.Clone(req.Command)
+	req.Env = maps.Clone(req.Env)
+	id := uuid.NewString()
 	run := &store.JobRun{
+		ID: id, ContainerName: "jp-job-" + dockerx.Short8(req.ProjectID) + "-" + dockerx.Short8(id),
 		OrgID: req.OrgID, ProjectID: req.ProjectID, CronID: req.CronID, Name: truncateStr(req.Name, 120),
 		ImageRef: image, Command: req.Command, Status: "running", TimeoutSeconds: int(timeout.Seconds()),
 	}
@@ -82,8 +90,9 @@ func (m *Manager) RunJob(ctx context.Context, req JobRequest) (*store.JobRun, er
 		<-m.jobSem
 		return nil, err
 	}
-	run.ContainerName = "jp-job-" + dockerx.Short8(req.ProjectID) + "-" + dockerx.Short8(run.ID)
-
+	// Capture the accepted state before the worker can write completion fields.
+	snapshot := *run
+	snapshot.Command = slices.Clone(run.Command)
 	m.jobs.Add(1)
 	go func() {
 		defer m.jobs.Done()
@@ -92,7 +101,6 @@ func (m *Manager) RunJob(ctx context.Context, req JobRequest) (*store.JobRun, er
 		defer cancel()
 		m.execJob(jctx, run, req, timeout)
 	}()
-	snapshot := *run
 	return &snapshot, nil
 }
 

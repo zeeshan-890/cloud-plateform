@@ -278,7 +278,9 @@ func TestVerifyDisabledMethodsWhenNotConfigured(t *testing.T) {
 
 func TestVerifyTimeoutSilentServer(t *testing.T) {
 	s := startDNS(t)
+	s.mu.Lock()
 	s.silent = true
+	s.mu.Unlock()
 	v := newVerifier(s)
 	v.Timeout = 150 * time.Millisecond
 	start := time.Now()
@@ -293,7 +295,9 @@ func TestVerifyTimeoutSilentServer(t *testing.T) {
 
 func TestVerifyContextCancel(t *testing.T) {
 	s := startDNS(t)
+	s.mu.Lock()
 	s.silent = true
+	s.mu.Unlock()
 	v := newVerifier(s)
 	v.Timeout = 5 * time.Second
 	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
@@ -309,8 +313,10 @@ func TestVerifyContextCancel(t *testing.T) {
 
 func TestVerifyServFail(t *testing.T) {
 	s := startDNS(t)
+	s.mu.Lock()
 	s.rcode["_jp-challenge.app.example.com."] = dns.RcodeServerFailure
 	s.rcode["app.example.com."] = dns.RcodeServerFailure
+	s.mu.Unlock()
 	res := newVerifier(s).Verify(context.Background(), "app.example.com", tok, "txt")
 	if res.OK || !strings.Contains(res.Detail, "SERVFAIL") {
 		t.Fatalf("res=%+v", res)
@@ -319,7 +325,9 @@ func TestVerifyServFail(t *testing.T) {
 
 func TestVerifyTCPFallbackOnTruncation(t *testing.T) {
 	s := startDNS(t)
+	s.mu.Lock()
 	s.truncate = true
+	s.mu.Unlock()
 	s.add(`_jp-challenge.app.example.com. 60 IN TXT "jp-verify=` + tok + `"`)
 	if res := newVerifier(s).Verify(context.Background(), "app.example.com", tok, "txt"); !res.OK {
 		t.Fatalf("truncated UDP must fall back to TCP: %+v", res)

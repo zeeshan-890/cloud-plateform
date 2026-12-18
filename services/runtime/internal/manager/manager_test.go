@@ -512,11 +512,26 @@ func TestJobRunsInSeparateContainerAndNeverTouchesProduction(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.fd.ExitCodeForJob = 3
-	run, err := r.m.RunJob(context.Background(), JobRequest{OrgID: orgID, ProjectID: projID, CronID: "c1", Name: "nightly", Command: []string{"node", "job.js"}})
+	req := JobRequest{OrgID: orgID, ProjectID: projID, CronID: "c1", Name: "nightly",
+		Command: []string{"node", "job.js"}, Env: map[string]string{"JOB_MODE": "nightly"}}
+	// Pause the worker at secret resolution while the caller reuses its inputs.
+	r.secrets.mu.Lock()
+	run, err := r.m.RunJob(context.Background(), req)
 	if err != nil {
+		r.secrets.mu.Unlock()
 		t.Fatal(err)
 	}
+	initial := r.repo.JobSnapshot(run.ID)
+	req.Command[0], req.Env["JOB_MODE"] = "changed", "changed"
+	run.Command[1] = "changed"
+	r.secrets.mu.Unlock()
 	r.m.Wait()
+	if initial == nil || initial.ContainerName == "" || initial.ContainerName != run.ContainerName {
+		t.Fatalf("stored run and accepted response disagree: %+v, %+v", initial, run)
+	}
+	if run.Status != "running" || run.ExitCode != nil || run.FinishedAt != nil || run.Error != "" || run.LogTail != "" {
+		t.Fatalf("completion mutated accepted response: %+v", run)
+	}
 	got := r.repo.JobSnapshot(run.ID)
 	if got.Status != "failed" || got.ExitCode == nil || *got.ExitCode != 3 {
 		t.Fatalf("job run = %+v", got)
@@ -538,6 +553,9 @@ func TestJobRunsInSeparateContainerAndNeverTouchesProduction(t *testing.T) {
 	}
 	if fmt.Sprint(job.Body["Cmd"]) != "[node job.js]" {
 		t.Errorf("Cmd = %v", job.Body["Cmd"])
+	}
+	if !strings.Contains(fmt.Sprint(job.Body["Env"]), "JOB_MODE=nightly") {
+		t.Errorf("job did not use the submitted environment: %v", job.Body["Env"])
 	}
 	if _, ok := job.Labels["traefik.enable"]; ok {
 		t.Error("jobs must not be routable")

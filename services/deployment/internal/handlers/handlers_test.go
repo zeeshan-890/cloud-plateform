@@ -3,8 +3,10 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -184,6 +186,18 @@ func (c *calls) has(sub string) int {
 	return n
 }
 
+func (c *calls) bodyFor(path string) map[string]any {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return maps.Clone(c.body[path])
+}
+
+func (c *calls) listSnapshot() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return slices.Clone(c.list)
+}
+
 type rig struct {
 	h    *Handler
 	mux  *http.ServeMux
@@ -320,7 +334,7 @@ func TestCreateIgnoresClientCloneURLAndRBAC(t *testing.T) {
 	if strings.Contains(w.Body.String(), "evil") || strings.Contains(w.Body.String(), "SECRET") || strings.Contains(w.Body.String(), "clone_url") {
 		t.Fatalf("response leaks client-supplied url: %s", w.Body.String())
 	}
-	bb := r.c.body["POST /internal/builds"]
+	bb := r.c.bodyFor("POST /internal/builds")
 	if bb["full_name"] != "acme/web" || bb["repo_id"] != repoA || bb["git_branch"] != "feat" {
 		t.Fatalf("build request = %v", bb)
 	}
@@ -389,7 +403,7 @@ func TestStateMachineIdempotencyAndSingleEvent(t *testing.T) {
 		t.Fatal("internal endpoint reachable without the internal token")
 	}
 	// commit statuses used real states
-	st := r.c.body["POST /internal/github/commit-status"]
+	st := r.c.bodyFor("POST /internal/github/commit-status")
 	if st == nil || st["full_name"] != "acme/web" {
 		t.Fatalf("commit status body = %v", st)
 	}
@@ -497,7 +511,7 @@ func TestPreviewTeardownIsRealAndReportsFailures(t *testing.T) {
 		t.Fatalf("superseded preview status = %s", g.Status)
 	}
 	if r.c.has("/internal/runtime/stop-by-deployment") != 1 || r.c.has("/internal/domains/by-deployment/"+first.ID) != 1 || r.c.has("/internal/images/delete") != 1 {
-		t.Fatalf("teardown did not hit runtime/domain/registry: %v", r.c.list)
+		t.Fatalf("teardown did not hit runtime/domain/registry: %v", r.c.listSnapshot())
 	}
 	if g.PreviewURL != "" {
 		t.Fatal("preview url not cleared")
