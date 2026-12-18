@@ -18,7 +18,7 @@ This is a review of the repository and its contributor, build, deployment, and s
 ## Verification
 
 - Dashboard lint, type check, 43 component tests, and production build passed locally.
-- Focused Go race tests passed for the seven packages affected by the backend changes. The full workspace race run is pending; CI runs it for every module.
+- Vet and tests passed locally across all 25 Go workspace modules after a pagination test was corrected and rerun. Focused race tests passed for the seven packages affected by the backend changes. CI runs the full workspace race suite.
 - Docker Compose variants and environment contract checks passed locally. `bash scripts/tests/operations.sh` passed.
 - `actionlint` and `git diff --check` passed locally. The Markdown links in the root, documentation, and service README files resolve locally.
 - `npm audit --omit=dev` reported no production dependency findings after the update.
@@ -27,7 +27,7 @@ This is a review of the repository and its contributor, build, deployment, and s
 
 - Run GitHub Actions on a pull request; local Windows checks cannot run the Linux Docker image matrix.
 - Run the black-box and UI end-to-end suites against a disposable deployment before treating installation, rollback, isolation, and multi-server behavior as validated.
-- Review the vulnerability scanner result in CI. The local Windows source scan fails while parsing Go 1.27 standard-library syntax, so CI scans compiled production binaries instead.
+- Review the vulnerability scanner result in CI. The local Windows source scan fails while parsing Go 1.27 standard-library syntax, so CI scans compiled production binaries with Go 1.27.5 instead.
 - Naming and logo decisions are pending maintainer approval. Keep the current package paths and published references until that decision is made.
 
 See [feature status](FEATURE_STATUS.md) for the evidence behind individual product claims and [testing](TESTING.md) for the commands.
