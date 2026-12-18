@@ -27,7 +27,13 @@ const (
 var rank = map[Role]int{Viewer: 1, Member: 2, Admin: 3, Owner: 4}
 
 // AtLeast reports whether r satisfies min.
-func (r Role) AtLeast(min Role) bool { return rank[r] >= rank[min] && rank[r] > 0 }
+func (r Role) AtLeast(min Role) bool { return rank[min] > 0 && rank[r] >= rank[min] }
+
+// IDs are used as both URL path segments and parts of delimited cache keys.
+// Reject empty or ambiguous values before touching either the cache or the network.
+func validID(id string) bool {
+	return id != "" && id != "." && id != ".." && !strings.ContainsAny(id, "/\\?#%|\r\n\t ")
+}
 
 // Client verifies membership against the organization service and (optionally)
 // that a project belongs to the org via the project service.
@@ -60,6 +66,9 @@ func (c *Client) httpClient() *http.Client {
 
 // Role looks up the user's role in the org. Returns ("", nil) when not a member.
 func (c *Client) Role(r *http.Request, orgID, userID string) (Role, error) {
+	if !validID(orgID) || !validID(userID) {
+		return "", nil
+	}
 	if c == nil || c.OrgURL == "" {
 		return "", fmt.Errorf("organization service not configured")
 	}

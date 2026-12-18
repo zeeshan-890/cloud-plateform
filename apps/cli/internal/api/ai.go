@@ -1,10 +1,10 @@
 package api
 
 import (
-	"net/url"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 )
 
 type AIExplainResult struct {
@@ -103,4 +103,3 @@ func (c *Client) ConfigDriftHash(orgID, projectID, hash string) (map[string]any,
 	}
 	return out, nil
 }
-

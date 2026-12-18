@@ -50,7 +50,7 @@ interface AuthContextValue {
   login: (login: string, password: string) => Promise<LoginOutcome>;
   completeMfa: (login: string, password: string, mfaToken: string, code: string) => Promise<User>;
   register: (input: { email: string; password: string; name: string; invite_token?: string }) => Promise<User>;
-  bootstrap: (input: { email: string; password: string; name: string }) => Promise<User>;
+  bootstrap: (input: { email: string; password: string; name: string; bootstrap_token?: string }) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -99,7 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return accept(await auth.register(input));
   }, []);
 
-  const bootstrap = useCallback(async (input: { email: string; password: string; name: string }) => {
+  const bootstrap = useCallback(async (input: { email: string; password: string; name: string; bootstrap_token?: string }) => {
     return accept(await auth.bootstrap(input));
   }, []);
 

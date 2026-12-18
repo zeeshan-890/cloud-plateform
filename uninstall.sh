@@ -3,7 +3,7 @@
 #
 #   ./uninstall.sh                 stop + remove platform containers, tenant containers/networks. KEEPS all data volumes and .env
 #   ./uninstall.sh --purge-data    also delete volumes (database, MinIO, registry, certificates, tenant add-on data) and .env
-#   ./uninstall.sh --remove-images also remove the locally built jp-* images
+#   ./uninstall.sh --remove-images also remove configured platform images and rollback tags
 #   ./uninstall.sh -y              no confirmation prompt
 #
 # Tenant containers/networks are identified by the label jp.managed=true (created by the runtime service) and the
@@ -38,23 +38,41 @@ elif ((!YES)); then
 fi
 
 log "removing tenant containers (label jp.managed=true)"
-mapfile -t tc < <("${JP_DOCKER_CMD[@]}" ps -aq --filter label=jp.managed=true)
-((${#tc[@]})) && "${JP_DOCKER_CMD[@]}" rm -f "${tc[@]}" >/dev/null
+if [[ ! -f "$ROOT/.env" ]]; then export JP_DEV=1; fi
+jp_compose --profile '*' config --quiet
+imgs=()
+if ((IMAGES)); then
+  prefix="${JP_IMAGE_REGISTRY:-$(env_get JP_IMAGE_REGISTRY || true)}"
+  prefix="${prefix:-ghcr.io/zeeshan-890/cloud-plateform}"
+  images="$(jp_compose --profile '*' config --images)"
+  while read -r image; do
+    if [[ "$image" == "$prefix/"* || "$image" == jp-minio:* ]]; then imgs+=("$image"); fi
+  done <<<"$images"
+  services="$(jp_compose --profile '*' config --services)"
+  while read -r svc; do imgs+=("jp-rollback/$svc:previous"); done <<<"$services"
+fi
+tenant_ids="$("${JP_DOCKER_CMD[@]}" ps -aq --filter label=jp.managed=true)"
+if [[ -n "$tenant_ids" ]]; then
+  mapfile -t tc <<<"$tenant_ids"
+  "${JP_DOCKER_CMD[@]}" rm -f "${tc[@]}" >/dev/null
+fi
 
 log "stopping the platform stack"
 DOWN=(down --remove-orphans)
 if ((PURGE)); then DOWN+=(--volumes); fi
-JP_E2E=1 jp_compose --profile '*' "${DOWN[@]}" 2>/dev/null || jp_compose --profile '*' "${DOWN[@]}" || true
+JP_E2E=1 jp_compose --profile '*' "${DOWN[@]}" || die "stack removal failed; preserving .env"
 
 log "removing tenant networks (jp_p_*)"
-for n in $("${JP_DOCKER_CMD[@]}" network ls -q --filter name=jp_p_); do
+networks="$("${JP_DOCKER_CMD[@]}" network ls -q --filter label=jp.managed=true)"
+for n in $networks; do
   "${JP_DOCKER_CMD[@]}" network rm "$n" >/dev/null 2>&1 || warn "network $n still in use"
 done
 
 if ((PURGE)); then
   log "removing tenant volumes"
-  for v in $("${JP_DOCKER_CMD[@]}" volume ls -q --filter label=jp.managed=true) $("${JP_DOCKER_CMD[@]}" volume ls -q --filter name=jp-addon-) $("${JP_DOCKER_CMD[@]}" volume ls -q --filter name=jp-db-); do
-    "${JP_DOCKER_CMD[@]}" volume rm "$v" >/dev/null 2>&1 || true
+  volumes="$("${JP_DOCKER_CMD[@]}" volume ls -q --filter label=jp.managed=true)"
+  for v in $volumes; do
+    "${JP_DOCKER_CMD[@]}" volume rm "$v" >/dev/null || die "failed to remove $v; preserving .env"
   done
   rm -f "$ROOT/.env" "$ROOT/.env.resources" "$ROOT/.env.pre-restore"
   ok "all data and configuration removed"
@@ -63,8 +81,11 @@ else
 fi
 
 if ((IMAGES)); then
-  log "removing built images"
-  mapfile -t imgs < <("${JP_DOCKER_CMD[@]}" images --format '{{.Repository}}:{{.Tag}}' | grep -E '^jp-' || true)
-  ((${#imgs[@]})) && "${JP_DOCKER_CMD[@]}" rmi -f "${imgs[@]}" >/dev/null || true
+  log "removing platform images"
+  for image in "${imgs[@]}"; do
+    if "${JP_DOCKER_CMD[@]}" image inspect "$image" >/dev/null 2>&1; then
+      "${JP_DOCKER_CMD[@]}" image rm "$image" >/dev/null || warn "could not remove $image"
+    fi
+  done
 fi
 echo "Firewall rules, Docker itself and ${ROOT} are left untouched."

@@ -11,9 +11,9 @@ import (
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "jp",
-	Short: "jp - Cloud Platform CLI",
-	Long:  "jp is the command-line interface for the Cloud Platform.",
+	Use:           "jp",
+	Short:         "jp - Cloud Platform CLI",
+	Long:          "jp is the command-line interface for the Cloud Platform.",
 	SilenceUsage:  true,
 	SilenceErrors: true,
 }

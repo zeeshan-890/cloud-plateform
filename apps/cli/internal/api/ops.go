@@ -22,12 +22,12 @@ type SecretMeta struct {
 }
 
 type LogEntry struct {
-	ID        string `json:"id"`
-	Source    string `json:"source"`
-	Level     string `json:"level"`
-	Message   string `json:"message"`
-	BuildID   string `json:"build_id,omitempty"`
-	LoggedAt  string `json:"logged_at"`
+	ID       string `json:"id"`
+	Source   string `json:"source"`
+	Level    string `json:"level"`
+	Message  string `json:"message"`
+	BuildID  string `json:"build_id,omitempty"`
+	LoggedAt string `json:"logged_at"`
 }
 
 type MetricSummary struct {

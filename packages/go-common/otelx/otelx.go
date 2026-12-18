@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/jp-cloud/go-common/middleware"
 	"github.com/google/uuid"
+	"github.com/jp-cloud/go-common/middleware"
 )
 
 // Config describes optional OTLP export (Tempo under monitoring profile).

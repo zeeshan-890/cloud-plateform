@@ -1,10 +1,10 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"context"
 	"strings"
 	"sync"
 	"testing"
@@ -214,9 +214,15 @@ func TestResetAndDeleteRevokeSessionsAndAreOrgScoped(t *testing.T) {
 	// another org's admin cannot touch this account
 	other := uuid.NewString()
 	for _, call := range []func() map[string]any{
-		func() map[string]any { return e.internal("PATCH", "/internal/managed-users/"+id, map[string]any{"org_id": other, "disabled": true}) },
-		func() map[string]any { return e.internal("POST", "/internal/managed-users/"+id+"/reset-password", map[string]any{"org_id": other}) },
-		func() map[string]any { return e.internal("DELETE", "/internal/managed-users/"+id+"?org_id="+other, nil) },
+		func() map[string]any {
+			return e.internal("PATCH", "/internal/managed-users/"+id, map[string]any{"org_id": other, "disabled": true})
+		},
+		func() map[string]any {
+			return e.internal("POST", "/internal/managed-users/"+id+"/reset-password", map[string]any{"org_id": other})
+		},
+		func() map[string]any {
+			return e.internal("DELETE", "/internal/managed-users/"+id+"?org_id="+other, nil)
+		},
 	} {
 		if m := call(); m["_status"] != float64(404) {
 			t.Fatalf("cross-org access must be 404, got %v", m["_status"])

@@ -1,6 +1,6 @@
 # Users and access control
 
-JP is self-hosted: there is no self-service signup by default and no billing. People get in because an administrator created
+Cloudwright is self-hosted and there is no self-service signup by default and no billing. People get in because an administrator created
 them (or invited them), and what they can see is decided per project and per area.
 
 ## Who can sign in
@@ -26,7 +26,7 @@ them (or invited them), and what they can see is decided per project and per are
 | `member` | **restricted**: sees only the projects it was granted, and in them only the granted areas |
 | `viewer` | alias of a member with the view-only preset |
 
-The platform administrator (first account, `is_admin`) additionally sees system settings, the security report and cluster (single-node) pages.
+The platform administrator (first account, `is_admin`) additionally sees system settings, the security report, the server inventory and project placement controls. See [Multiple servers](MULTI_SERVER.md).
 
 ## Areas, levels, presets
 
@@ -47,7 +47,7 @@ start/stop, deploy, upload, rotate.
 
 ## How it is enforced
 
-Every project-scoped endpoint in every service calls `membership.Client.RequireArea(w, r, orgID, projectID, userID, area, level)`
+Project area checks use `membership.Client.RequireArea(w, r, orgID, projectID, userID, area, level)`
 (`packages/go-common/membership`). The check asks the organization service (`GET /internal/orgs/{o}/projects/{p}/access/{u}`) and **fails
 closed**: an unreachable organization service, a non-member, a project of another org, or a member without a grant for that project is denied.
 Org-level lists (projects, add-ons, search) are filtered to granted projects. `GET /auth/me` returns the memberships with the effective area map

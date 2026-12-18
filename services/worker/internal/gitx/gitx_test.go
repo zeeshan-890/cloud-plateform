@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jp-cloud/worker/internal/testutil"
 )
 
 func git(t *testing.T, dir string, args ...string) string {
@@ -57,7 +59,7 @@ func newRepo(t *testing.T) fixture {
 }
 
 func opts(t *testing.T, f fixture) Options {
-	return Options{CloneURL: "file://" + f.bare, Dir: t.TempDir(), AllowFile: true, Timeout: time.Minute}
+	return Options{CloneURL: testutil.FileURL(f.bare), Dir: t.TempDir(), AllowFile: true, Timeout: time.Minute}
 }
 
 func TestCloneBranchAndExactSHA(t *testing.T) {
@@ -225,7 +227,7 @@ func TestSSHRequiresDeployKeyAndFileDisabledInProd(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 	f := newRepo(t)
-	o = Options{CloneURL: "file://" + f.bare, Branch: "main", Dir: t.TempDir()} // AllowFile unset == production behaviour
+	o = Options{CloneURL: testutil.FileURL(f.bare), Branch: "main", Dir: t.TempDir()} // AllowFile unset == production behaviour
 	if _, err := Clone(context.Background(), o); err == nil {
 		t.Fatal("file:// must be refused without the test-only flag")
 	}

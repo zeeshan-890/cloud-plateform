@@ -241,7 +241,8 @@ func (s Settings) Decide(branch, defaultBranch, msg string, changed []string) De
 	if SkipMessage(msg) {
 		return Decision{Reason: "skipped by commit message"}
 	}
-	prod := strings.EqualFold(branch, s.Branch(defaultBranch))
+	// Git branch names are case-sensitive, including the production ref.
+	prod := branch == s.Branch(defaultBranch)
 	switch {
 	case prod && !s.AutoDeploy:
 		return Decision{Reason: "auto-deploy is off"}

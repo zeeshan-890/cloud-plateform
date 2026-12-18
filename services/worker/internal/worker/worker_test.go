@@ -20,6 +20,7 @@ import (
 	"github.com/jp-cloud/worker/internal/gitx"
 	"github.com/jp-cloud/worker/internal/redact"
 	"github.com/jp-cloud/worker/internal/scan"
+	"github.com/jp-cloud/worker/internal/testutil"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -171,7 +172,7 @@ const dockerfileSrc = "FROM alpine:3.20\nEXPOSE 8080\nCMD [\"sleep\",\"1\"]\n"
 
 func TestSuccessfulBuildPushesScansAndHandsOffToDeployment(t *testing.T) {
 	bare, sha := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "jp.yaml": "name: x\nruntime: docker\ndeploy:\n  port: 8080\n  healthcheck: /healthz\n"})
-	s, d := newServices(t, "file://"+bare), &fakeDocker{}
+	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	w := newWorker(t, s, d)
 	if out := w.Process(context.Background(), job(sha, "main")); out != Done {
 		t.Fatalf("outcome = %v", out)
@@ -212,9 +213,9 @@ func TestFailedCloneFailsDeploymentWithoutAnyFallbackBuild(t *testing.T) {
 		"unknown sha":    job(strings.Repeat("ab", 20), "main"),
 		"bad repo":       job(sha, "main"),
 	} {
-		url := "file://" + bare
+		url := testutil.FileURL(bare)
 		if name == "bad repo" {
-			url = "file://" + bare + "-missing"
+			url = testutil.FileURL(bare) + "-missing"
 		}
 		s, d := newServices(t, url), &fakeDocker{}
 		w := newWorker(t, s, d)
@@ -239,7 +240,7 @@ func TestBuildAndPushFailuresFailTheDeployment(t *testing.T) {
 		"build": {buildErr: errors.New("exit status 1")},
 		"push":  {pushErr: errors.New("connection refused to " + tok)},
 	} {
-		s := newServices(t, "file://"+bare)
+		s := newServices(t, testutil.FileURL(bare))
 		w := newWorker(t, s, d)
 		w.Process(context.Background(), job(sha, "main"))
 		bp, dp := s.last(s.buildPatch), s.last(s.depPatch)
@@ -260,7 +261,7 @@ func TestSecurityBlockOnCritical(t *testing.T) {
 	vuln := func(context.Context, string) *scan.Summary {
 		return &scan.Summary{Scanner: "trivy", Status: scan.StatusVulnerable, Critical: 2, Counts: map[string]int{"CRITICAL": 2}, Findings: []scan.Finding{}}
 	}
-	s := newServices(t, "file://"+bare)
+	s := newServices(t, testutil.FileURL(bare))
 	w := newWorker(t, s, &fakeDocker{})
 	w.Scan = vuln
 	w.Process(context.Background(), job(sha, "main"))
@@ -268,7 +269,7 @@ func TestSecurityBlockOnCritical(t *testing.T) {
 		t.Fatalf("critical not blocking: %v", bp)
 	}
 	// scan unavailable + block => blocked (fail closed), never treated as clean
-	s2 := newServices(t, "file://"+bare)
+	s2 := newServices(t, testutil.FileURL(bare))
 	w2 := newWorker(t, s2, &fakeDocker{})
 	w2.Scan = func(context.Context, string) *scan.Summary {
 		return &scan.Summary{Status: scan.StatusUnavailable, Reason: "db download failed", Counts: map[string]int{}, Findings: []scan.Finding{}}
@@ -279,7 +280,7 @@ func TestSecurityBlockOnCritical(t *testing.T) {
 	}
 	// without block_on_critical the deployment proceeds and the vulnerabilities are recorded
 	bare2, sha2 := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc})
-	s3 := newServices(t, "file://"+bare2)
+	s3 := newServices(t, testutil.FileURL(bare2))
 	w3 := newWorker(t, s3, &fakeDocker{})
 	w3.Scan = vuln
 	w3.Process(context.Background(), job(sha2, "main"))
@@ -290,13 +291,13 @@ func TestSecurityBlockOnCritical(t *testing.T) {
 
 func TestGeneratedDockerfileAndNoDetectionFails(t *testing.T) {
 	bare, sha := makeRepo(t, map[string]string{"package.json": `{"scripts":{"start":"node s.js"},"dependencies":{"express":"4"}}`, "s.js": "x"})
-	s, d := newServices(t, "file://"+bare), &fakeDocker{}
+	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	newWorker(t, s, d).Process(context.Background(), job(sha, "main"))
 	if len(d.files) != 1 || !strings.Contains(d.files[0], `CMD ["npm","start"]`) {
 		t.Fatalf("generated = %v", d.files)
 	}
 	bare2, sha2 := makeRepo(t, map[string]string{"README.md": "nothing runnable"})
-	s2, d2 := newServices(t, "file://"+bare2), &fakeDocker{}
+	s2, d2 := newServices(t, testutil.FileURL(bare2)), &fakeDocker{}
 	newWorker(t, s2, d2).Process(context.Background(), job(sha2, "main"))
 	if len(d2.builds) != 0 || s2.last(s2.buildPatch)["status"] != "failed" {
 		t.Fatalf("undetectable project must fail, not build a placeholder: %v", s2.last(s2.buildPatch))
@@ -305,13 +306,13 @@ func TestGeneratedDockerfileAndNoDetectionFails(t *testing.T) {
 
 func TestJpYamlDockerfileAndContextAreHonouredAndConfined(t *testing.T) {
 	bare, sha := makeRepo(t, map[string]string{"app/docker/Prod.Dockerfile": dockerfileSrc, "jp.yaml": "build:\n  dockerfile: app/docker/Prod.Dockerfile\n  context: app\n"})
-	s, d := newServices(t, "file://"+bare), &fakeDocker{}
+	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	newWorker(t, s, d).Process(context.Background(), job(sha, "main"))
 	if len(d.builds) != 1 {
 		t.Fatalf("jp.yaml dockerfile not used: %v", s.last(s.buildPatch))
 	}
 	bare2, sha2 := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "jp.yaml": "build:\n  dockerfile: ../../../etc/passwd\n"})
-	s2, d2 := newServices(t, "file://"+bare2), &fakeDocker{}
+	s2, d2 := newServices(t, testutil.FileURL(bare2)), &fakeDocker{}
 	newWorker(t, s2, d2).Process(context.Background(), job(sha2, "main"))
 	if len(d2.builds) != 0 || s2.last(s2.buildPatch)["status"] != "failed" {
 		t.Fatal("escaping dockerfile path accepted")
@@ -321,7 +322,7 @@ func TestJpYamlDockerfileAndContextAreHonouredAndConfined(t *testing.T) {
 func TestPreviewBuildUsesPRHeadAndTag(t *testing.T) {
 	bare, sha := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc})
 	git(t, bare, "update-ref", "refs/pull/9/head", sha)
-	s, d := newServices(t, "file://"+bare), &fakeDocker{}
+	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	j := job(sha, "")
 	j.PRNumber = 9
 	newWorker(t, s, d).Process(context.Background(), j)
@@ -332,13 +333,13 @@ func TestPreviewBuildUsesPRHeadAndTag(t *testing.T) {
 
 func TestRedeliveryOfFinishedBuildIsSkippedAndShutdownLeavesJobPending(t *testing.T) {
 	bare, sha := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc})
-	s, d := newServices(t, "file://"+bare), &fakeDocker{}
+	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	s.buildStatus = "succeeded"
 	if out := newWorker(t, s, d).Process(context.Background(), job(sha, "main")); out != Done || len(d.builds) != 0 {
 		t.Fatalf("redelivery re-ran the build: %v %v", out, d.builds)
 	}
 	// shutdown mid-clone => Retry (not marked failed)
-	s2 := newServices(t, "file://"+bare)
+	s2 := newServices(t, testutil.FileURL(bare))
 	w := newWorker(t, s2, &fakeDocker{})
 	ctx, cancel := context.WithCancel(context.Background())
 	w.Git = func(c context.Context, o gitx.Options) (*gitx.Result, error) {
@@ -431,16 +432,16 @@ func TestRunDrainsOnShutdown(t *testing.T) {
 // A monorepo: two projects of ONE repository, each building its own folder.
 func monorepo(t *testing.T) (bare, sha string) {
 	return makeRepo(t, map[string]string{
-		"jp.yaml":                 "deploy:\n  port: 1111\nbuild:\n  dockerfile: nowhere/Dockerfile\n", // the repo-root manifest must NOT leak into the sub-projects
-		"backend/Dockerfile":      dockerfileSrc,
-		"backend/jp.yaml":         "deploy:\n  port: 8080\n",
-		"backend/main.go":         "package main",
-		"frontend/package.json":   `{"scripts":{"start":"node s.js"},"dependencies":{"express":"4"}}`,
-		"frontend/s.js":           "x",
-		"services/api/Dockerfile": dockerfileSrc,
+		"jp.yaml":                             "deploy:\n  port: 1111\nbuild:\n  dockerfile: nowhere/Dockerfile\n", // the repo-root manifest must NOT leak into the sub-projects
+		"backend/Dockerfile":                  dockerfileSrc,
+		"backend/jp.yaml":                     "deploy:\n  port: 8080\n",
+		"backend/main.go":                     "package main",
+		"frontend/package.json":               `{"scripts":{"start":"node s.js"},"dependencies":{"express":"4"}}`,
+		"frontend/s.js":                       "x",
+		"services/api/Dockerfile":             dockerfileSrc,
 		"services/api/docker/Prod.Dockerfile": "FROM alpine:3.20\nCMD [\"prod\"]\n",
-		"services/api/jp.yaml":    "build:\n  dockerfile: docker/Prod.Dockerfile\n  context: .\n",
-		"notes.txt":               "a file, not a folder",
+		"services/api/jp.yaml":                "build:\n  dockerfile: docker/Prod.Dockerfile\n  context: .\n",
+		"notes.txt":                           "a file, not a folder",
 	})
 }
 
@@ -448,7 +449,7 @@ func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 	bare, sha := monorepo(t)
 
 	// backend: its own Dockerfile, its own jp.yaml (port 8080), build context = backend/
-	s, d := newServices(t, "file://"+bare), &fakeDocker{}
+	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	s.rootDir = "backend"
 	if out := newWorker(t, s, d).Process(context.Background(), job(sha, "main")); out != Done {
 		t.Fatalf("outcome = %v", out)
@@ -468,7 +469,7 @@ func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 	}
 
 	// frontend: no Dockerfile => one is generated for Node, inside frontend/ (never at the repo root)
-	s2, d2 := newServices(t, "file://"+bare), &fakeDocker{}
+	s2, d2 := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	s2.rootDir = "frontend"
 	newWorker(t, s2, d2).Process(context.Background(), job(sha, "main"))
 	if len(d2.builds) != 1 || filepath.Base(d2.ctxDirs[0]) != "frontend" || !strings.Contains(d2.files[0], `CMD ["npm","start"]`) {
@@ -476,7 +477,7 @@ func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 	}
 
 	// nested folder + jp.yaml paths are relative to the root directory
-	s3, d3 := newServices(t, "file://"+bare), &fakeDocker{}
+	s3, d3 := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	s3.rootDir = "services/api"
 	newWorker(t, s3, d3).Process(context.Background(), job(sha, "main"))
 	if len(d3.builds) != 1 || !strings.Contains(d3.files[0], `"prod"`) || !strings.HasSuffix(filepath.ToSlash(d3.dfPaths[0]), "services/api/docker/Prod.Dockerfile") {
@@ -484,7 +485,7 @@ func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 	}
 
 	// without a root directory the repository root is built (and its jp.yaml applies)
-	s4, d4 := newServices(t, "file://"+bare), &fakeDocker{}
+	s4, d4 := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	newWorker(t, s4, d4).Process(context.Background(), job(sha, "main"))
 	if len(d4.builds) != 0 || s4.last(s4.buildPatch)["status"] != "failed" || !strings.Contains(s4.last(s4.buildPatch)["error"].(string), "nowhere") {
 		t.Fatalf("repository root build must use the root jp.yaml: %v", s4.last(s4.buildPatch))
@@ -499,7 +500,7 @@ func TestRootDirectoryFailuresAreClearAndNeverBuild(t *testing.T) {
 		{"../outside", "root directory"},
 		{"backend/../../x", "root directory"},
 	} {
-		s, d := newServices(t, "file://"+bare), &fakeDocker{}
+		s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 		s.rootDir = c.root
 		if out := newWorker(t, s, d).Process(context.Background(), job(sha, "main")); out != Done {
 			t.Fatalf("%s: outcome %v", c.root, out)

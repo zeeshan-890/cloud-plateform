@@ -1,5 +1,23 @@
 # Ensure shell scripts always have Unix LF line endings
 *.sh text eol=lf
 *.bash text eol=lf
+*.go text eol=lf
+*.mod text eol=lf
+*.sum text eol=lf
+*.work text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.ps1 text eol=lf
+.env.example text eol=lf
+*.env text eol=lf
+.dockerignore text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+LICENSE text eol=lf
+Dockerfile* text eol=lf
 install.sh text eol=lf
 uninstall.sh text eol=lf

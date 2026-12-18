@@ -9,10 +9,11 @@ Add-ons and managed databases are **real containers** started by the `runtime` s
    (`POST /internal/runtime/addon`). Credentials are generated per add-on and passed to the server itself
    (e.g. `POSTGRES_PASSWORD`, Redis `--requirepass`, Mongo root user, MySQL root password).
 2. The container is reachable from the app as `addon-<slug>` on the project network, no published ports, no Traefik labels.
-3. The connection URL (e.g. `DATABASE_URL`, `REDIS_URL`, `MONGODB_URI` - the names come from the catalog entry's `secret_keys`) is
-   stored as a project secret via the secret service (production and preview by default); apps read it from their environment.
-4. The add-on is `ready` only after a real readiness probe (tcp / http / exec inside the container) passes. If it does not, the
-   status becomes `failed` with the message and the container is removed.
+3. The service waits for readiness. On failure it attempts to roll back the container, volume,
+   credentials and reserved record. Check the add-on logs if cleanup fails.
+4. The service writes generated credentials to project secrets before reporting `ready`. By default the
+   same add-on credentials are written to **production and preview**. Limit the environments when provisioning
+   if preview code should not have access. Share only credentials intended for both environments.
 5. Stop/start/restart go through runtime; delete removes the container and, with purge, its named volume
    `jp-addon-<project8>-<slug>` and the secrets it created.
 

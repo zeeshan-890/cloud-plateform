@@ -8,12 +8,12 @@ directory, `docker stats`). It never imports service code.
 
 ```bash
 cd e2e
-GOWORK=off E2E_BASE_URL=http://161.118.168.6 E2E_SSH=oracle-2nd go test -v -count=1 -timeout 90m ./...
+GOWORK=off E2E_BASE_URL=http://test.example.org E2E_SSH=test-host go test -v -count=1 -timeout 90m ./...
 # or
-E2E_BASE_URL=http://161.118.168.6 E2E_SSH=oracle-2nd ./run.sh -run 'TestAuth|TestUsers'
+E2E_BASE_URL=http://test.example.org E2E_SSH=test-host ./run.sh -run 'TestAuth|TestUsers'
 ```
 
-Without `E2E_BASE_URL` every test is skipped. Without `E2E_SSH` the tests that need the host (containers, fixture image, docker
+Use only a disposable installation. The runner requires `E2E_BASE_URL` explicitly. Running `go test` directly without it skips the tests. Without `E2E_SSH` the tests that need the host (containers, fixture image, docker
 inspect, Traefik files, leak check) are skipped, the pure API tests still run.
 
 ## Environment

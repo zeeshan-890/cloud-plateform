@@ -2,6 +2,8 @@ package httpx
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 )
 
@@ -38,7 +40,18 @@ func DecodeLimit(r *http.Request, dst any, max int64) error {
 	defer r.Body.Close()
 	dec := json.NewDecoder(http.MaxBytesReader(nil, r.Body, max))
 	dec.DisallowUnknownFields()
-	return dec.Decode(dst)
+	if err := dec.Decode(dst); err != nil {
+		return err
+	}
+	// Decode stops at the first value. Check EOF through the same bounded
+	// reader so trailing data (including excess whitespace) cannot bypass max.
+	if _, err := dec.Token(); err != io.EOF {
+		if err != nil {
+			return err
+		}
+		return errors.New("expected a single JSON value")
+	}
+	return nil
 }
 
 func Healthz(w http.ResponseWriter, _ *http.Request) {

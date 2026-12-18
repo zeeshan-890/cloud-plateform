@@ -18,7 +18,7 @@ type fakeRepo struct {
 	users       map[string]*store.User
 	sessions    map[string]*store.Session
 	pats        map[string]*store.PAT
-	patHash     map[string]string // hash -> pat id
+	patHash     map[string]string          // hash -> pat id
 	backup      map[string]map[string]bool // userID -> hash -> used
 	settings    map[string]store.SettingRow
 	initialized bool

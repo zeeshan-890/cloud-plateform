@@ -79,11 +79,15 @@ func (q cdRequest) apply(base cd.Settings) (cd.Settings, error) {
 	return s, nil
 }
 
-func (h *Handler) webhookURL() string { return strings.TrimRight(h.PublicBaseURL, "/") + "/api/v1/webhooks/github" }
+func (h *Handler) webhookURL() string {
+	return strings.TrimRight(h.PublicBaseURL, "/") + "/api/v1/webhooks/github"
+}
 
 // webhookURLFor is the hook URL of ONE connection. The connection id selects whose secret verifies the delivery, so
 // several projects of one repository (a monorepo) can each have their own hook with their own secret on GitHub.
-func (h *Handler) webhookURLFor(connectionID string) string { return h.webhookURL() + "?c=" + connectionID }
+func (h *Handler) webhookURLFor(connectionID string) string {
+	return h.webhookURL() + "?c=" + connectionID
+}
 
 // UpdateRepoSettings (admin+) changes the continuous-deployment settings of one connection.
 func (h *Handler) UpdateRepoSettings(w http.ResponseWriter, r *http.Request) {

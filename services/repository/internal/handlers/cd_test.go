@@ -188,11 +188,44 @@ func TestAutoDeployDeployBranchAndPreviewSwitches(t *testing.T) {
 func ciEvent(event, action, conclusion, slug string) map[string]any {
 	p := map[string]any{"action": action, "installation": map[string]any{"id": 555}, "repository": map[string]any{"full_name": "acme/mono"}}
 	if event == "check_suite" {
-		p["check_suite"] = map[string]any{"head_sha": sha40, "conclusion": conclusion, "app": map[string]any{"slug": slug}}
+		p["check_suite"] = map[string]any{"head_sha": sha40, "head_branch": "main", "conclusion": conclusion, "app": map[string]any{"slug": slug}}
 	} else {
-		p["workflow_run"] = map[string]any{"head_sha": sha40, "conclusion": conclusion}
+		p["workflow_run"] = map[string]any{"head_sha": sha40, "head_branch": "main", "conclusion": conclusion}
 	}
 	return p
+}
+
+func TestWaitForCIBindsBranchAndSettings(t *testing.T) {
+	r := setup(t, false)
+	s := monoSettings("backend")
+	s.RequireCI = true
+	repo := r.connectCD(t, orgA, projA, "acme/mono", "555", s)
+	r.appPush("main", "production", nil)
+	r.appPush("Main", "preview", nil) // same commit, different branch
+	complete := func(event, branch string) {
+		p := ciEvent(event, "completed", "success", "github-actions")
+		p[event].(map[string]any)["head_branch"] = branch
+		r.hook(event, appSecret, delivery(), p)
+	}
+	complete("check_suite", "")
+	complete("workflow_run", "unrelated")
+	if len(r.deploys) != 0 {
+		t.Fatal("an unrelated or missing branch released a deployment")
+	}
+	complete("check_suite", "main")
+	complete("workflow_run", "Main")
+	if len(r.deploys) != 2 || r.deploys[0]["preview"] != false || r.deploys[1]["preview"] != true {
+		t.Fatalf("branch-specific deployment targets: %v", r.deploys)
+	}
+	r.appPush("main", "old settings", nil)
+	s.AutoDeploy = false
+	if _, err := r.repo.UpdateCD(context.Background(), orgA, projA, repo.ID, s); err != nil {
+		t.Fatal(err)
+	}
+	complete("check_suite", "main")
+	if len(r.deploys) != 2 {
+		t.Fatal("CI released a deployment after auto-deploy was disabled")
+	}
 }
 
 func TestRequireCIWaitsThenDeploysOnSuccess(t *testing.T) {
@@ -460,8 +493,8 @@ func TestRepoFoldersBrowser(t *testing.T) {
 	r := setup(t, false)
 	r.ghRepos["acme/mono"] = ghRepoInfo{DefaultBranch: "main", Private: true}
 	r.ghTree = map[string]string{
-		"acme/mono/contents": `[{"name":"backend","type":"dir"},{"name":"frontend","type":"dir"},{"name":".git","type":"dir"},{"name":"README.md","type":"file"},{"name":"package.json","type":"file"}]`,
-		"acme/mono/contents/backend": `[{"name":"cmd","type":"dir"},{"name":"Dockerfile","type":"file"},{"name":"go.mod","type":"file"},{"name":"main.go","type":"file"}]`,
+		"acme/mono/contents":           `[{"name":"backend","type":"dir"},{"name":"frontend","type":"dir"},{"name":".git","type":"dir"},{"name":"README.md","type":"file"},{"name":"package.json","type":"file"}]`,
+		"acme/mono/contents/backend":   `[{"name":"cmd","type":"dir"},{"name":"Dockerfile","type":"file"},{"name":"go.mod","type":"file"},{"name":"main.go","type":"file"}]`,
 		"acme/mono/contents/README.md": `{"name":"README.md","type":"file"}`,
 	}
 	base := "/orgs/" + orgA + "/projects/" + projA

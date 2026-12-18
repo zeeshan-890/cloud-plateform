@@ -1,7 +1,5 @@
-﻿# event service
+# Event directory
 
-> Stub — not implemented yet.
-
-**Planned:** Phase 4 — Event bus service
-
-This folder is reserved for the future `event` microservice in the jp platform monorepo.
+This historical placeholder has no executable, Go module or Compose service. The event types and Redis
+Streams client live in [packages/events](../../packages/events). See [Architecture](../../docs/ARCHITECTURE.md)
+for the build and deployment flow.

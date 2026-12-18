@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  workflow_call:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -18,31 +20,20 @@ jobs:
     name: Go (vet, gofmt, test -race)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
-          go-version: "1.22"
+          go-version: "1.27.x"
           cache: true
           cache-dependency-path: |
             **/go.sum
       - name: gofmt
         run: |
-          out="$(gofmt -l apps packages services e2e 2>/dev/null | grep -v '/node_modules/' || true)"
-          if [ -n "$out" ]; then echo "gofmt needed on:"; echo "$out"; exit 1; fi
-      # `go test ./services/...` from the repo root does NOT work with go.work (each service is its own module and the
-      # pattern matches no workspace module), so every module listed in `use (...)` is tested from its own directory.
-      - name: vet + test -race (every module in go.work)
-        run: |
           set -euo pipefail
-          mapfile -t MODULES < <(awk '/^use \(/{u=1;next} u&&/^\)/{u=0} u{gsub(/[ \t\r]/,""); if ($0!="") print}' go.work)
-          echo "modules: ${#MODULES[@]}"
-          fail=0
-          for m in "${MODULES[@]}"; do
-            echo "::group::$m"
-            (cd "$m" && go vet ./... && go test -race -count=1 ./...) || { echo "::error::$m failed"; fail=1; }
-            echo "::endgroup::"
-          done
-          exit $fail
+          out="$(git ls-files -z '*.go' | xargs -0 gofmt -l)"
+          if [ -n "$out" ]; then echo "gofmt needed on:"; echo "$out"; exit 1; fi
+      - name: vet and race tests across the workspace
+        run: bash scripts/test-all.sh
       - name: e2e module builds (tests need a deployed platform and skip otherwise)
         run: cd e2e && GOWORK=off go vet ./...
       - name: services build without go.work (what the Dockerfile does)
@@ -50,33 +41,43 @@ jobs:
           set -euo pipefail
           for d in services/*/; do
             [ -f "$d/go.mod" ] || continue
-            (cd "$d" && GOWORK=off GOFLAGS=-mod=readonly go build -o /dev/null ./cmd) || { echo "::error::$d does not build standalone"; exit 1; }
+            target=./cmd
+            if [[ "$d" == services/node/ ]]; then target=./cmd/node; fi
+            (cd "$d" && GOWORK=off CGO_ENABLED=0 GOFLAGS=-mod=readonly go build -o /dev/null "$target") || { echo "::error::$d does not build standalone"; exit 1; }
           done
 
   govulncheck:
     name: govulncheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
-          go-version: stable
+          go-version: "1.27.x"
           cache: true
           cache-dependency-path: |
             **/go.sum
       - name: install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
-      - name: scan every module
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+      - name: scan production binaries
         run: |
           set -euo pipefail
-          mapfile -t MODULES < <(awk '/^use \(/{u=1;next} u&&/^\)/{u=0} u{gsub(/[ \t\r]/,""); if ($0!="") print}' go.work)
-          fail=0
-          for m in "${MODULES[@]}"; do
-            echo "::group::$m"
-            (cd "$m" && "$(go env GOPATH)/bin/govulncheck" ./...) || { echo "::error::vulnerabilities in $m"; fail=1; }
+          scanner="$(go env GOPATH)/bin/govulncheck"
+          output="$(mktemp -d)"
+          trap 'rm -rf "$output"' EXIT
+          for service in services/*/; do
+            [ -f "$service/go.mod" ] || continue
+            name="${service#services/}"
+            name="${name%/}"
+            target=./cmd
+            if [[ "$name" == node ]]; then target=./cmd/node; fi
+            echo "::group::$name"
+            (cd "$service" && GOWORK=off CGO_ENABLED=0 GOFLAGS=-mod=readonly go build -o "$output/$name" "$target")
+            "$scanner" -mode=binary "$output/$name"
             echo "::endgroup::"
           done
-          exit $fail
+          (cd apps/cli && GOWORK=off CGO_ENABLED=0 GOFLAGS=-mod=readonly go build -o "$output/cli" .)
+          "$scanner" -mode=binary "$output/cli"
 
   dashboard:
     name: Dashboard (lint, tsc, build)
@@ -85,22 +86,23 @@ jobs:
       run:
         working-directory: apps/dashboard
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/dashboard/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
+      - run: npm test
       - run: npm run build
 
   compose:
     name: Compose config + env contract
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: production file (dev.env only supplies throwaway values so interpolation succeeds)
         run: docker compose -f infra/compose/docker-compose.yml --env-file infra/compose/dev.env config --quiet
       - name: production file fails without secrets (required variables are really required)
@@ -138,19 +140,23 @@ jobs:
                   if host!="127.0.0.1": bad.append((n,p))
           if bad: print("publicly bound ports:",bad); sys.exit(1)'
       - name: env vars read by Go code are present in compose and documented
-        run: scripts/verify-env.sh
+        run: |
+          scripts/verify-env.sh
+          scripts/gen-env-docs.sh | diff -u docs/ENVIRONMENT.md -
 
   shell:
     name: shellcheck + PowerShell parse
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: shellcheck
         run: |
           shellcheck --version
-          shellcheck -x -S warning install.sh uninstall.sh scripts/*.sh
+          shellcheck -x -S warning e2e/run.sh install.sh uninstall.sh scripts/*.sh scripts/tests/*.sh
       - name: bash -n
-        run: for f in install.sh uninstall.sh scripts/*.sh; do bash -n "$f"; done
+        run: for f in e2e/run.sh install.sh uninstall.sh scripts/*.sh scripts/tests/*.sh; do bash -n "$f"; done
+      - name: operational failure checks
+        run: bash scripts/tests/operations.sh
       - name: PowerShell parse check
         shell: pwsh
         run: |
@@ -164,7 +170,7 @@ jobs:
     name: pinned GitHub SSH host keys are current
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: |
           curl -fsS https://api.github.com/meta | python3 -c '
           import json,sys
@@ -186,7 +192,7 @@ jobs:
           - { target: worker,       file: infra/docker/Dockerfile.worker,  context: ., service: "" }
           - { target: dashboard,    file: apps/dashboard/Dockerfile,       context: apps/dashboard, service: "" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: docker/setup-buildx-action@v3
       - name: build (linux/amd64, not pushed)
         uses: docker/build-push-action@v6
@@ -199,3 +205,11 @@ jobs:
           push: false
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [go, govulncheck, dashboard, compose, shell, known-hosts, images]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/images.yml

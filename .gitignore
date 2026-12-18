@@ -14,8 +14,7 @@ vendor/
 
 # Env / secrets
 .env
-.env.local
-.env.*.local
+.env.*
 .env.resources
 .env.merged
 *.pem
@@ -65,5 +64,8 @@ redis-data/
 
 # Backups / restore artifacts
 backups/
-.env.pre-restore
-.env.resources
+*.p12
+*.pfx
+*.ppk
+id_rsa
+id_ed25519

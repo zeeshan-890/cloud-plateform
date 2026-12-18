@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -57,6 +58,28 @@ func TestDecode(t *testing.T) {
 	}
 	if target.Hello != "world" {
 		t.Errorf("expected world, got %s", target.Hello)
+	}
+}
+
+func TestDecodeLimitChecksWholeBody(t *testing.T) {
+	for _, tc := range []struct {
+		body            string
+		limit           int64
+		valid, tooLarge bool
+	}{
+		{"{} \n", 4, true, false},
+		{"{} \n", 3, false, true},
+		{"{} null", 16, false, false},
+		{"{} {}", 16, false, false},
+		{"{} !", 16, false, false},
+		{"{}" + strings.Repeat(" ", 2048), 1024, false, true},
+	} {
+		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(tc.body))
+		err := DecodeLimit(req, &struct{}{}, tc.limit)
+		var limitErr *http.MaxBytesError
+		if (err == nil) != tc.valid || errors.As(err, &limitErr) != tc.tooLarge {
+			t.Errorf("length %d limit %d: unexpected result %v", len(tc.body), tc.limit, err)
+		}
 	}
 }
 

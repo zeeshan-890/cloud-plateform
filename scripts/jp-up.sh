@@ -37,6 +37,7 @@ while (($#)); do
 done
 
 cd "$ROOT"
+check_dev_env
 if [[ ! -f .env && -z "${JP_DEV:-}" ]]; then
   die ".env not found - run ./install.sh first (or use --dev for local development)"
 fi
@@ -55,7 +56,12 @@ if [[ -n "$MON" && -f .env ]]; then
   fi
   env_set COMPOSE_PROFILES "$profiles"
 fi
-if [[ -n "${JP_DEV:-}" && -z "$MON" ]]; then export COMPOSE_PROFILES="${COMPOSE_PROFILES:-dev}"; fi
+if [[ -n "${JP_DEV:-}" ]]; then
+  profiles="${COMPOSE_PROFILES:-$(env_get COMPOSE_PROFILES || true)}"
+  [[ ",$profiles," == *",dev,"* ]] || profiles="${profiles:+$profiles,}dev"
+  if [[ "$MON" == on && ",$profiles," != *",monitoring,"* ]]; then profiles+=,monitoring; fi
+  export COMPOSE_PROFILES="$profiles"
+fi
 
 if ((PULL)) && [[ -f .env ]] && have git && [[ -d .git ]]; then
   # Images are published per commit (tag sha-<7 chars>). Pull the ones for this checkout; anything not published (yet, or on a
@@ -68,10 +74,10 @@ fi
 
 REPLICAS="$(env_get WORKER_REPLICAS "$ROOT/.env.resources" || echo 1)"
 UP=(up -d --remove-orphans)
-if ((BUILD)); then UP+=(--build); fi
+if ((BUILD)); then UP+=(--build); elif ((!PULL)); then UP+=(--no-build); fi
 if ((REPLICAS > 1)); then UP+=(--scale "worker=$REPLICAS"); fi
+if ((WAIT)); then UP+=(--wait --wait-timeout 300); fi
 
 log "docker compose ${UP[*]}"
 jp_compose "${UP[@]}"
-if ((WAIT)); then jp_wait_healthy 300 || exit 1; fi
 ok "stack is up (size=$(env_get JP_SIZE "$ROOT/.env.resources"), workers x$REPLICAS)"

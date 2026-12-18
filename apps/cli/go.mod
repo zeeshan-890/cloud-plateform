@@ -1,6 +1,6 @@
 module github.com/jp-cloud/jp
 
-go 1.22
+go 1.27
 
 require (
 	github.com/jp-cloud/go-common v0.0.0

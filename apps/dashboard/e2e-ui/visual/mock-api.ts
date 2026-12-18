@@ -170,7 +170,7 @@ export async function mockApi(page: Page, opts: { admin?: boolean; role?: string
         generated_at: iso(0),
       });
     if (path === "/system/cluster")
-      return json({ node: { hostname: "oracle-2nd", os: "linux", arch: "arm64", cpu_count: 2, cpu_percent: 37, load: [0.72, 0.6, 0.5], memory_total_bytes: 11811160064, memory_used_bytes: 5100273664, disk_total_bytes: 107374182400, disk_used_bytes: 41875931136, uptime_seconds: 864000, docker_version: "29.0.1", containers_running: 31, containers_total: 34 } });
+      return json({ node: { hostname: "test-host", os: "linux", arch: "arm64", cpu_count: 2, cpu_percent: 37, load: [0.72, 0.6, 0.5], memory_total_bytes: 11811160064, memory_used_bytes: 5100273664, disk_total_bytes: 107374182400, disk_used_bytes: 41875931136, uptime_seconds: 864000, docker_version: "29.0.1", containers_running: 31, containers_total: 34 } });
     if (path === "/system/settings")
       return json({
         settings: [

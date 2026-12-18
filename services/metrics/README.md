@@ -2,7 +2,7 @@
 
 Port **8016**
 
-- Project metric samples: `POST/GET /orgs/{o}/projects/{p}/metrics` (member+ to write, viewer+ to read, project-bound).
+- Project metric samples: `POST/GET /orgs/{o}/projects/{p}/metrics` (`metrics:manage` to write, `metrics:view` to read).
 - `POST /internal/metrics` lets platform services (runtime) push container samples; `DELETE /internal/projects/{id}` is part of the project delete cascade.
 - Samples older than `METRICS_RETENTION_DAYS` (default 14) are deleted hourly.
 - `GET /metrics` exposes only service-level counters (no tenant labels).

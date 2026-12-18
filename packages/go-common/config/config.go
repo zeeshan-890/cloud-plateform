@@ -10,35 +10,35 @@ import (
 
 // Config holds shared environment configuration for jp services.
 type Config struct {
-	Env            string
-	LogLevel       string
-	HTTPPort       string
-	DatabaseURL    string
-	RedisURL       string
-	JWTSecret      string
-	JWTAccessTTL   time.Duration
-	JWTRefreshTTL  time.Duration
-	CORSOrigins    []string
-	PublicBaseURL  string
-	IdentityURL     string
-	OrganizationURL string
-	ProjectURL      string
-	NotificationURL string
-	RepositoryURL   string
-	DeploymentURL   string
-	BuildURL        string
-	RegistryURL     string
-	RuntimeURL      string
-	SchedulerURL    string
-	DomainURL       string
-	CertificateURL  string
-	SecretURL       string
-	LoggingURL      string
-	MetricsURL      string
-	StorageURL      string
-	DatabaseURLSvc  string
-	AIURL           string
-	AddonURL        string
+	Env                 string
+	LogLevel            string
+	HTTPPort            string
+	DatabaseURL         string
+	RedisURL            string
+	JWTSecret           string
+	JWTAccessTTL        time.Duration
+	JWTRefreshTTL       time.Duration
+	CORSOrigins         []string
+	PublicBaseURL       string
+	IdentityURL         string
+	OrganizationURL     string
+	ProjectURL          string
+	NotificationURL     string
+	RepositoryURL       string
+	DeploymentURL       string
+	BuildURL            string
+	RegistryURL         string
+	RuntimeURL          string
+	SchedulerURL        string
+	DomainURL           string
+	CertificateURL      string
+	SecretURL           string
+	LoggingURL          string
+	MetricsURL          string
+	StorageURL          string
+	DatabaseURLSvc      string
+	AIURL               string
+	AddonURL            string
 	GitHubWebhookSecret string
 
 	// TrustedProxies are the CIDRs/IPs (env TRUSTED_PROXIES) whose X-Forwarded-For is honoured.
@@ -60,25 +60,25 @@ func Load(servicePortDefault string) (*Config, error) {
 		JWTSecret:       getEnv("JWT_SECRET", "dev-secret-change-me"),
 		CORSOrigins:     splitCSV(getEnv("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173")),
 		PublicBaseURL:   getEnv("PUBLIC_BASE_URL", "http://localhost:8000"),
-		IdentityURL:         getEnv("IDENTITY_URL", "http://localhost:8001"),
-		OrganizationURL:     getEnv("ORGANIZATION_URL", "http://localhost:8002"),
-		ProjectURL:          getEnv("PROJECT_URL", "http://localhost:8003"),
-		NotificationURL:     getEnv("NOTIFICATION_URL", "http://localhost:8004"),
-		RepositoryURL:       getEnv("REPOSITORY_URL", "http://localhost:8005"),
-		DeploymentURL:       getEnv("DEPLOYMENT_URL", "http://localhost:8006"),
-		BuildURL:            getEnv("BUILD_URL", "http://localhost:8007"),
-		RegistryURL:         getEnv("REGISTRY_URL", "http://localhost:8009"),
-		RuntimeURL:          getEnv("RUNTIME_URL", "http://localhost:8010"),
-		SchedulerURL:        getEnv("SCHEDULER_URL", "http://localhost:8011"),
-		DomainURL:           getEnv("DOMAIN_URL", "http://localhost:8012"),
-		CertificateURL:      getEnv("CERTIFICATE_URL", "http://localhost:8013"),
-		SecretURL:           getEnv("SECRET_URL", "http://localhost:8014"),
-		LoggingURL:          getEnv("LOGGING_URL", "http://localhost:8015"),
-		MetricsURL:          getEnv("METRICS_URL", "http://localhost:8016"),
-		StorageURL:          getEnv("STORAGE_URL", "http://localhost:8017"),
-		DatabaseURLSvc:      getEnv("DATABASE_SVC_URL", "http://localhost:8018"),
-		AIURL:               getEnv("AI_URL", "http://localhost:8019"),
-		AddonURL:            getEnv("ADDON_SVC_URL", "http://localhost:8021"),
+		IdentityURL:     getEnv("IDENTITY_URL", "http://localhost:8001"),
+		OrganizationURL: getEnv("ORGANIZATION_URL", "http://localhost:8002"),
+		ProjectURL:      getEnv("PROJECT_URL", "http://localhost:8003"),
+		NotificationURL: getEnv("NOTIFICATION_URL", "http://localhost:8004"),
+		RepositoryURL:   getEnv("REPOSITORY_URL", "http://localhost:8005"),
+		DeploymentURL:   getEnv("DEPLOYMENT_URL", "http://localhost:8006"),
+		BuildURL:        getEnv("BUILD_URL", "http://localhost:8007"),
+		RegistryURL:     getEnv("REGISTRY_URL", "http://localhost:8009"),
+		RuntimeURL:      getEnv("RUNTIME_URL", "http://localhost:8010"),
+		SchedulerURL:    getEnv("SCHEDULER_URL", "http://localhost:8011"),
+		DomainURL:       getEnv("DOMAIN_URL", "http://localhost:8012"),
+		CertificateURL:  getEnv("CERTIFICATE_URL", "http://localhost:8013"),
+		SecretURL:       getEnv("SECRET_URL", "http://localhost:8014"),
+		LoggingURL:      getEnv("LOGGING_URL", "http://localhost:8015"),
+		MetricsURL:      getEnv("METRICS_URL", "http://localhost:8016"),
+		StorageURL:      getEnv("STORAGE_URL", "http://localhost:8017"),
+		DatabaseURLSvc:  getEnv("DATABASE_SVC_URL", "http://localhost:8018"),
+		AIURL:           getEnv("AI_URL", "http://localhost:8019"),
+		AddonURL:        getEnv("ADDON_SVC_URL", "http://localhost:8021"),
 		// No built-in default: webhooks are accepted only with a per-repo or an explicit global secret.
 		GitHubWebhookSecret: getEnv("GITHUB_WEBHOOK_SECRET", ""),
 		TrustedProxies:      splitCSV(getEnv("TRUSTED_PROXIES", "")),
