@@ -1,7 +1,7 @@
 # Security model and threat model
 
-This document states what JP protects, how, and - just as important - what it does **not** protect. Read it before letting
-untrusted people deploy code on your server.
+Use Cloudwright with trusted developers on dedicated hosts. Review these limits before granting deployment access.
+See the [security policy](../SECURITY.md) to report a vulnerability privately.
 
 ## Assets and actors
 
@@ -18,14 +18,15 @@ Actors: anonymous internet users; registered users (low-trust, may deploy arbitr
 
 ## Controls
 
-**Edge.** Only Traefik publishes 80/443 (and the dashboard on 3000 in `--ip-only` mode). Traefik's API is *not* insecure: the
-dashboard is a router on a separate entrypoint bound to `127.0.0.1:8080` behind basic auth (use an SSH tunnel). TLS via ACME is
+**Edge.** Only Traefik publishes 80/443 (and the dashboard on 3000 in `--ip-only` mode). The optional Traefik
+dashboard (`TRAEFIK_DASHBOARD=true`) is a router on a separate entrypoint bound to `127.0.0.1:8080` behind basic auth (use an SSH tunnel). TLS via ACME is
 enabled only when `TLS_ENABLED=true`; the HTTP->HTTPS redirect exists only then. Traefik reads Docker through `docker-socket-proxy`
 (containers + networks, GET only) instead of mounting the socket, with `exposedbydefault=false`. The `traefik_dynamic` volume is read-only for Traefik and
 writable only by `domain` and `certificate`.
 
 **Exposure.** Postgres, Redis, MinIO, Prometheus, Grafana, Loki, Tempo, the registry and the gateway publish only on
-`127.0.0.1` (most not at all in production). Redis requires a password; MinIO and Postgres credentials are random and required.
+`127.0.0.1` by default or stay inside Compose. Configuring `GRAFANA_DOMAIN` can expose Grafana through Traefik.
+For [additional servers](MULTI_SERVER.md), the registry can bind to a private interface. Restrict that port to trusted hosts. Redis requires a password; MinIO and Postgres credentials are random and required.
 `infra/compose/docker-compose.yml` contains no default secrets - compose fails if one is missing.
 
 **Authentication / authorisation.** Short-lived JWTs, rotating refresh sessions, TOTP MFA, hashed PATs, login rate limiting,
@@ -34,9 +35,9 @@ token revocation list in Redis. Every project-scoped endpoint verifies org membe
 Registration is `invite` by default after the first admin. Service-to-service endpoints require `X-Internal-Token`.
 
 **Secrets.** AES-256-GCM envelope encryption in the `secret` service; list endpoints return metadata and a hint only; plaintext
-reveal needs admin and writes an audit row. Runtime obtains the merged environment through an internal endpoint per deployment;
-preview deployments receive only `preview`/`all` secrets, never `production`. The master key exists in exactly the secret service
-(and the identity/ai services use their own separate keys).
+reveal requires owner/admin access or a grant with `secrets_reveal` and writes an audit row. Runtime obtains the merged environment through an internal endpoint per deployment;
+preview deployments receive `preview` and `all` values. [Add-ons](ADDONS.md) can store the same credentials in more than one environment. Compose passes `SECRETS_MASTER_KEY` to the secret service. Identity, AI and repository credentials have distinct keys.
+The installer stores these in `.env`, which is included in backups.
 
 **Hostnames and routing.** Hostnames are validated with a strict RFC 1123 regex before any use; router files are produced with
 a YAML marshaller (no string concatenation) and written atomically; only verified domains get routers or certificates.
@@ -52,10 +53,10 @@ memory/CPU limits and `GOMEMLIMIT`. Images are built from pinned base images for
 
 ## The Docker socket (the big risk)
 
-`runtime` and `worker` mount `/var/run/docker.sock`. Any process that can write to that socket can start a privileged container
-that mounts `/` - i.e. it is **root on the host**. Mitigations in place: both run as a non-root uid with only the socket's group;
-read-only root filesystems; no cap; they accept no code from tenants (tenant code runs in other containers, built by the daemon);
-all their inputs are validated (image references, names, resource ceilings `RUNTIME_MAX_*`); `/internal/*` needs the internal token.
+On the control plane, `runtime`, `worker` and the Docker API proxy mount `/var/run/docker.sock`. Any process that can write to that socket can start a privileged container
+that mounts `/` - i.e. it is **root on the host**. Workers and runtime run as non-root with socket group access. The proxy limits API requests from Traefik and Promtail.
+Treat the node agent on any additional server as privileged too. Its HTTP endpoint can control Docker. Restrict it
+to the control plane on an encrypted or otherwise trusted private network.
 Residual risk: a remote-code-execution bug in `runtime` or `worker`, a leaked `INTERNAL_TOKEN`, or a malicious `Dockerfile`
 exploiting a Docker/BuildKit vulnerability gives host root. Keep Docker updated, keep the host dedicated to JP, and do not run JP
 for hostile tenants without additional isolation (gVisor/Kata/separate VMs), which JP does not provide.
@@ -86,4 +87,4 @@ for hostile tenants without additional isolation (gVisor/Kata/separate VMs), whi
 6. Update regularly (`scripts/upgrade.sh`); watch the `govulncheck` CI job.
 7. Treat the platform admin account as root of the server.
 
-Reporting vulnerabilities: open a private security advisory on the GitHub repository.
+Report vulnerabilities using the [private reporting instructions](../SECURITY.md).

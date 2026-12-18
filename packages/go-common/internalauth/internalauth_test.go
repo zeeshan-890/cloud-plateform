@@ -3,6 +3,7 @@ package internalauth
 import (
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 )
 
@@ -15,8 +16,8 @@ func TestRequire(t *testing.T) {
 	req := httptest.NewRequest("GET", "/internal/x", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
-	if rec.Code != 403 {
-		t.Fatalf("missing token: %d", rec.Code)
+	if rec.Code != 403 || rec.Header().Get("Content-Type") != "application/json" {
+		t.Fatalf("missing token: %d %v", rec.Code, rec.Header())
 	}
 	req.Header.Set(Header, "wrong")
 	rec = httptest.NewRecorder()
@@ -29,6 +30,30 @@ func TestRequire(t *testing.T) {
 	h.ServeHTTP(rec, req)
 	if rec.Code != 200 || !Valid(req) {
 		t.Fatalf("right token: %d", rec.Code)
+	}
+}
+
+func TestSignedClientDoesNotFollowRedirects(t *testing.T) {
+	t.Setenv("INTERNAL_TOKEN", "test-token")
+	var followed atomic.Bool
+	target := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		followed.Store(true)
+	}))
+	defer target.Close()
+	service := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !Valid(r) {
+			t.Error("original service request was unsigned")
+		}
+		http.Redirect(w, r, target.URL, http.StatusTemporaryRedirect)
+	}))
+	defer service.Close()
+	resp, err := NewClient(0).Get(service.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if followed.Load() || resp.StatusCode != http.StatusTemporaryRedirect {
+		t.Fatalf("redirect followed=%v, status=%d", followed.Load(), resp.StatusCode)
 	}
 }
 

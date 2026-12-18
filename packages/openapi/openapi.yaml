@@ -57,6 +57,7 @@ paths:
               properties:
                 email: { type: string, format: email }
                 name: { type: string }
+                bootstrap_token: { type: string, writeOnly: true, description: Required when BOOTSTRAP_TOKEN is configured }
                 password: { type: string, minLength: 8, maxLength: 72 }
       responses:
         "201":

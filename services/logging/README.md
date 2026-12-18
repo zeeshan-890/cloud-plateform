@@ -1,6 +1,6 @@
 ﻿# logging service
 
-Phase 5 — log ingest/query for build + runtime.
+log ingest/query for build + runtime.
 
 **Port:** 8015
 

@@ -9,6 +9,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/jp-cloud/go-common/httpx"
 )
 
 // Header carries the shared internal token.
@@ -35,12 +37,12 @@ func Require(next http.Handler) http.Handler {
 				next.ServeHTTP(w, r)
 				return
 			}
-			http.Error(w, `{"error":{"code":"internal_auth_unconfigured","message":"INTERNAL_TOKEN not configured"}}`, http.StatusServiceUnavailable)
+			httpx.Error(w, http.StatusServiceUnavailable, "internal_auth_unconfigured", "INTERNAL_TOKEN not configured")
 			return
 		}
 		got := r.Header.Get(Header)
 		if subtle.ConstantTimeCompare([]byte(got), []byte(want)) != 1 {
-			http.Error(w, `{"error":{"code":"forbidden","message":"internal endpoint"}}`, http.StatusForbidden)
+			httpx.Error(w, http.StatusForbidden, "forbidden", "internal endpoint")
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -78,5 +80,10 @@ func (t transport) RoundTrip(req *http.Request) (*http.Response, error) {
 // NewClient returns an http.Client that signs every request with the internal token.
 // Use it for ALL calls to other platform services.
 func NewClient(timeout time.Duration) *http.Client {
-	return &http.Client{Timeout: timeout, Transport: transport{base: http.DefaultTransport}}
+	return &http.Client{
+		Timeout: timeout, Transport: transport{base: http.DefaultTransport},
+		// The transport signs every request, including redirects. Never send
+		// a service token or replay a request body at a redirected address.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
 }

@@ -77,7 +77,7 @@ function str(v: unknown): string | undefined {
 /* ------------------------------------------------------------------ auth */
 export const auth = {
   bootstrapStatus: (o: Sig = {}) => r<BootstrapStatus>("/auth/bootstrap/status", { anon: true, ...o }),
-  bootstrap: (b: { email: string; password: string; name: string }) =>
+  bootstrap: (b: { email: string; password: string; name: string; bootstrap_token?: string }) =>
     r<AuthResponse>("/auth/bootstrap", { method: "POST", body: b, anon: true }),
   register: (b: { email: string; password: string; name: string; invite_token?: string }) =>
     r<AuthResponse>("/auth/register", { method: "POST", body: b, anon: true }),

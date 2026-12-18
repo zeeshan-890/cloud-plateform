@@ -1,11 +1,13 @@
 # Technical details
 
-Pointers to the maintained documentation. This file intentionally contains no numbers that can go stale; run
-`scripts/stats.sh` for line counts, route counts and module counts.
+Pointers to the maintained documentation. Start with [the contributor guide](CONTRIBUTING.md) for local checks and pull requests.
 
 | Topic | Where |
 |---|---|
-| What JP is and is not | [README.md](README.md) |
+| Cloudwright features and limitations | [README.md](README.md) |
+| Access and permissions | [docs/ACCESS_CONTROL.md](docs/ACCESS_CONTROL.md) |
+| Project deployments and webhooks | [docs/CONTINUOUS_DEPLOYMENT.md](docs/CONTINUOUS_DEPLOYMENT.md) |
+| Placement on additional servers | [docs/MULTI_SERVER.md](docs/MULTI_SERVER.md) |
 | Service list, ports, networks, request flows | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Installing, flags, `.env`, first login | [docs/INSTALLATION.md](docs/INSTALLATION.md) |
 | Ports, day-to-day ops, secret rotation, troubleshooting | [docs/OPERATIONS.md](docs/OPERATIONS.md) |

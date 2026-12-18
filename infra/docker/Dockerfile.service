@@ -11,10 +11,9 @@
 #   (runtime, worker) get the socket's group via compose `group_add`, not root.
 # * Build is reproducible: `go mod download` + `-mod=readonly` (no `go mod tidy`).
 
-ARG GO_VERSION=1.22.12
-ARG ALPINE_VERSION=3.21
+ARG GO_VERSION=1.27.5
 
-FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-alpine${ALPINE_VERSION} AS build
+FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-alpine AS build
 ARG SERVICE
 ARG TARGETOS=linux
 ARG TARGETARCH
@@ -47,7 +46,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
       done; \
     fi
 
-FROM alpine:3.21.3
+FROM alpine:3.24
 ARG SERVICE
 ARG VERSION=dev
 ARG COMMIT=unknown

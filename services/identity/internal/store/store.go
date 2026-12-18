@@ -19,21 +19,21 @@ var (
 )
 
 type User struct {
-	ID                string     `json:"id"`
-	Email             string     `json:"email"`
-	Name              string     `json:"name"`
-	Username          string     `json:"username,omitempty"`
-	ManagedOrgID      *string    `json:"-"`
-	MustChangePassword bool      `json:"must_change_password"`
-	DisabledAt        *time.Time `json:"-"`
-	LastLoginAt       *time.Time `json:"last_login_at,omitempty"`
-	PasswordHash      string     `json:"-"`
-	IsAdmin           bool       `json:"is_admin"`
-	TOTPSecret        *string    `json:"-"` // sealed (enc:v1:...) once upgraded
-	TOTPPendingSecret *string    `json:"-"`
-	TOTPEnabled       bool       `json:"totp_enabled"`
-	CreatedAt         time.Time  `json:"created_at"`
-	PasswordChangedAt *time.Time `json:"-"`
+	ID                 string     `json:"id"`
+	Email              string     `json:"email"`
+	Name               string     `json:"name"`
+	Username           string     `json:"username,omitempty"`
+	ManagedOrgID       *string    `json:"-"`
+	MustChangePassword bool       `json:"must_change_password"`
+	DisabledAt         *time.Time `json:"-"`
+	LastLoginAt        *time.Time `json:"last_login_at,omitempty"`
+	PasswordHash       string     `json:"-"`
+	IsAdmin            bool       `json:"is_admin"`
+	TOTPSecret         *string    `json:"-"` // sealed (enc:v1:...) once upgraded
+	TOTPPendingSecret  *string    `json:"-"`
+	TOTPEnabled        bool       `json:"totp_enabled"`
+	CreatedAt          time.Time  `json:"created_at"`
+	PasswordChangedAt  *time.Time `json:"-"`
 }
 
 type Session struct {
@@ -69,12 +69,12 @@ type SettingRow struct {
 
 // Stats are aggregate counters used by the security report.
 type Stats struct {
-	Users             int
-	Admins            int
-	MFAEnabled        int
-	AdminsMFAEnabled  int
-	BootstrapDone     bool
-	LegacyPlainMFA    int
+	Users            int
+	Admins           int
+	MFAEnabled       int
+	AdminsMFAEnabled int
+	BootstrapDone    bool
+	LegacyPlainMFA   int
 }
 
 // Repo is what the handlers need from persistence (faked in tests).

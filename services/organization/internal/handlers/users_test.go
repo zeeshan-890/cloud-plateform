@@ -115,12 +115,12 @@ func TestGrantValidation(t *testing.T) {
 		return hs.do("POST", "/orgs/"+org+"/users", map[string]any{"name": "N", "username": "u" + uuid.NewString()[:8], "role": "member", "grants": grants}, owner.token).Code
 	}
 	cases := map[string][]map[string]any{
-		"foreign project":   {{"project_id": uuid.NewString(), "preset": "viewer"}},
-		"unknown preset":    {{"project_id": p1, "preset": "root"}},
-		"bad area":          {{"project_id": p1, "areas": map[string]string{"nope": "view"}}},
-		"bad level":         {{"project_id": p1, "areas": map[string]string{"logs": "owner"}}},
-		"empty custom":      {{"project_id": p1, "areas": map[string]string{}}},
-		"duplicate project": {{"project_id": p1, "preset": "viewer"}, {"project_id": p1, "preset": "developer"}},
+		"foreign project":    {{"project_id": uuid.NewString(), "preset": "viewer"}},
+		"unknown preset":     {{"project_id": p1, "preset": "root"}},
+		"bad area":           {{"project_id": p1, "areas": map[string]string{"nope": "view"}}},
+		"bad level":          {{"project_id": p1, "areas": map[string]string{"logs": "owner"}}},
+		"empty custom":       {{"project_id": p1, "areas": map[string]string{}}},
+		"duplicate project":  {{"project_id": p1, "preset": "viewer"}, {"project_id": p1, "preset": "developer"}},
 		"reveal w/o secrets": {{"project_id": p1, "areas": map[string]string{"logs": "view"}, "secrets_reveal": true}},
 	}
 	for name, g := range cases {

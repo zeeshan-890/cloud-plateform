@@ -12,12 +12,12 @@ workflows. Several projects can connect the **same repository**, each building i
 | **Auto-deploy** | A push to the production branch deploys to production. Off = pushes never deploy by themselves (manual deploys still work). | on |
 | **Production branch** | Which branch is production. | the repository's default branch |
 | **Wait for CI** | Hold the deployment until the repository's GitHub Actions run for that commit succeeded (see below). | off |
-| **Preview other branches** | Pushes to any other branch create a preview deployment (never receives production secrets). | on |
+| **Preview other branches** | Pushes to other branches create previews with preview and shared secrets. Check the [add-on credential defaults](ADDONS.md). | on |
 | **Preview pull requests** | Each PR gets a preview, removed when the PR closes. Fork PRs stay blocked unless the connection allows forks. | on |
 | **Also watch these paths** | Extra globs (relative to the repository root) that also trigger a deploy, e.g. shared code `packages/shared/**`. | none |
 | **Ignore changes to** | Globs; a push that only touches these does not deploy, e.g. `**/*.md`, `docs/**`. | none |
 
-A commit whose message contains `[skip ci]`, `[ci skip]`, `[skip deploy]`, `[skip cd]` or `[no deploy]` is never deployed.
+A push whose head commit message contains `[skip ci]`, `[ci skip]`, `[skip deploy]`, `[skip cd]` or `[no deploy]` skips automatic deployment.
 
 The defaults reproduce the behaviour from before these settings existed.
 
@@ -45,21 +45,25 @@ repository root does not leak into sub-projects), `build.dockerfile` / `build.co
 Dockerfile is detected or generated inside it. A root directory that does not exist in the commit fails the deployment with a clear
 message naming it; nothing is built.
 
-Change detection uses the files listed in the push event (added, modified and removed). When GitHub does not list them (no commit list
-or its 20 commit cap) the change set is **unknown** and every project deploys: skipping a needed deploy is worse than an extra one.
+Change detection uses the files listed in the push event (added, modified and removed). The handler treats a list of 20 or more commits or missing change details as **unknown**. In that case path filters do not exclude a project. Branch and deployment settings still apply.
 Pull-request previews are not path-filtered (GitHub does not list files in that event).
 
 ## Wait for CI (GitHub Actions)
 
-With *Wait for CI* a push is remembered (24 h) instead of deployed. When GitHub reports the CI result for that exact commit
-(`check_suite` of GitHub Actions, or `workflow_run`):
+With *Wait for CI* enabled, the repository service holds an eligible push in Redis for up to 24 hours.
+A signed GitHub Actions `check_suite` or `workflow_run` completion must match the connection, the commit SHA
+and the **exact, case-sensitive** `head_branch`. A missing branch or a different branch cannot release the push.
 
-* **success** (`neutral` / `skipped` count as success for check suites): the held deployment is created, with the pushed commit, branch and message;
-* **failure / cancelled / timed out**: the held deployment is dropped, so a commit whose CI failed never deploys.
+The first matching completion consumes the hold. A `success` can start the deployment. GitHub Actions
+check suites also accept `neutral` or `skipped`. Other conclusions drop the hold. A change to the connection's
+deployment settings since the push also drops it. A later successful retry cannot revive a consumed hold.
 
-Use `check_suite` when possible: it completes when *all* workflows of the commit are done, whereas the first successful `workflow_run`
-releases the deployment. Check suites of other apps are ignored. A commit that has no CI configured never receives a result, so it
-never deploys while this switch is on; use *Deploy* in the dashboard for those.
+A single `workflow_run` can finish before other workflows. If all checks must pass, send only the relevant
+`check_suite` completion to this handler and verify the suite covers the required checks. Automatically
+installed hooks subscribe to both events. Without a matching completion the hold expires.
+
+**Upgrade note.** Pending pushes created before branch matching was introduced expire without deploying.
+Push again or deploy manually after reviewing the current settings and checks.
 
 ## Webhooks
 

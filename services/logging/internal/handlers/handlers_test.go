@@ -271,4 +271,3 @@ func TestRetentionSweepDeletesOldInBatches(t *testing.T) {
 		t.Fatalf("deleted=%d left=%d", n, len(repo.entries))
 	}
 }
-

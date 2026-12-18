@@ -33,8 +33,8 @@ type fakeRepo struct {
 
 type fakeInvite struct {
 	store.Invite
-	hash                     string
-	accepted, revoked        bool
+	hash              string
+	accepted, revoked bool
 }
 
 func newFakeRepo() *fakeRepo {
@@ -244,19 +244,19 @@ func (f *fakeRepo) RemoveMember(_ context.Context, orgID, uid string) error {
 // ---------------------------------------------------------------- harness
 
 type harness struct {
-	t      *testing.T
-	h      *Handler
-	mux    *http.ServeMux
-	repo   *fakeRepo
-	jm     *jwtutil.Manager
-	notify []map[string]any
-	nmu    sync.Mutex
-	delete map[string]int // project id -> status to return
+	t        *testing.T
+	h        *Handler
+	mux      *http.ServeMux
+	repo     *fakeRepo
+	jm       *jwtutil.Manager
+	notify   []map[string]any
+	nmu      sync.Mutex
+	delete   map[string]int    // project id -> status to return
 	projects map[string]string // existing project id -> name
 	identity *fakeIdentity
 	aud      *capAudit
-	dmu    sync.Mutex
-	deleted []string
+	dmu      sync.Mutex
+	deleted  []string
 }
 
 func newHarness(t *testing.T) *harness {

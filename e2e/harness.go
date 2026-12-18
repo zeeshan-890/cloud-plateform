@@ -1,8 +1,8 @@
 // Package e2e is a black-box end-to-end suite. It only talks to a deployed platform over
-// HTTP (E2E_BASE_URL, e.g. http://161.118.168.6:3000) and, for infrastructure assertions,
-// over SSH (E2E_SSH, e.g. oracle-2nd). It never imports service code.
+// HTTP (E2E_BASE_URL, e.g. http://test.example.org:3000) and, for infrastructure assertions,
+// over SSH (E2E_SSH, e.g. test-host). It never imports service code.
 //
-// Run:  cd e2e && GOWORK=off E2E_BASE_URL=http://HOST:3000 E2E_SSH=oracle-2nd go test -v -count=1 -timeout 60m ./...
+// Run:  cd e2e && GOWORK=off E2E_BASE_URL=http://HOST:3000 E2E_SSH=test-host go test -v -count=1 -timeout 60m ./...
 package e2e
 
 import (

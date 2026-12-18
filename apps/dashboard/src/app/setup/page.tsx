@@ -18,6 +18,7 @@ function SetupForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [bootstrapToken, setBootstrapToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -35,7 +36,7 @@ function SetupForm() {
     setBusy(true);
     setError("");
     try {
-      await bootstrap({ name: name.trim(), email: email.trim(), password });
+      await bootstrap({ name: name.trim(), email: email.trim(), password, bootstrap_token: bootstrapToken.trim() || undefined });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -54,6 +55,7 @@ function SetupForm() {
       <Input label="Your name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} data-testid="setup-name" />
       <Input label="Email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} data-testid="setup-email" />
       <Input label="Password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters. Use a password manager." data-testid="setup-password" />
+      <Input label="Bootstrap token" type="password" autoComplete="off" value={bootstrapToken} onChange={(e) => setBootstrapToken(e.target.value)} hint="Enter the BOOTSTRAP_TOKEN from your server's .env if you configured one." data-testid="setup-bootstrap-token" />
       {error && (
         <p role="alert" className="error-text !mt-0">
           {error}

@@ -13,7 +13,7 @@
 #   registry.tar.gz      (--with-registry) built images; normally just rebuild instead
 #   MANIFEST.sha256, backup.json
 # and then VERIFIES the result (pg_restore --list, tar -t, sha256). Exit code != 0 means the backup is not usable.
-# Set BACKUP_PASSPHRASE to AES-256 encrypt env.backup (the only file with plaintext secrets).
+# BACKUP_PASSPHRASE encrypts env.backup only. Treat all archives as sensitive.
 #
 # NOT included: tenant application containers (redeploy them), Redis (queues/cache), Docker images.
 # Volume snapshots of running MinIO/add-on containers are crash-consistent, not transactionally consistent.
@@ -38,6 +38,7 @@ while (($#)); do
 done
 say() { if ((QUIET)); then return 0; fi; log "$@"; }
 
+[[ "$KEEP" =~ ^(0|[1-9][0-9]{0,8})$ ]] || die "--keep must be a non-negative decimal integer"
 [[ -f "$ROOT/.env" ]] || die ".env not found in $ROOT"
 jp_docker_cmd
 PG_USER="$(env_get POSTGRES_USER || echo jp)"; PG_DB="$(env_get POSTGRES_DB || echo jp)"
@@ -45,37 +46,41 @@ jp_compose ps --status running --services 2>/dev/null | grep -qx postgres || die
 
 umask 077
 TS="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="$DEST/jp-backup-$TS"
-mkdir -p "$OUT"
-chmod 700 "$DEST" "$OUT"
+mkdir -p -- "$DEST"
+DEST="$(cd -- "$DEST" && pwd)"
+FINAL="$DEST/jp-backup-$TS"
+[[ ! -e "$FINAL" ]] || die "backup already exists: $FINAL"
+# Only a complete, verified backup should be visible to retention or offsite sync.
+OUT="$(mktemp -d "$DEST/.jp-incomplete.XXXXXXXX")"
+trap 'if [[ -n "$OUT" && "$OUT" == "$DEST"/.jp-incomplete.* ]]; then rm -rf -- "$OUT"; fi' EXIT
 
 vol() { echo "jp_$1"; }   # compose project is named "jp"
 tar_volume() { # tar_volume <volume> <outfile>
-  "${JP_DOCKER_CMD[@]}" volume inspect "$1" >/dev/null 2>&1 || { warn "volume $1 does not exist, skipping"; return 1; }
-  "${JP_DOCKER_CMD[@]}" run --rm -v "$1":/data:ro -v "$OUT":/out busybox:1.37 tar czf "/out/$2" -C /data .
+  "${JP_DOCKER_CMD[@]}" volume inspect "$1" >/dev/null || die "missing backup volume: $1"
+  # Stream to a caller-owned file. Docker must not mount the entire backup directory.
+  "${JP_DOCKER_CMD[@]}" run --rm -v "$1":/data:ro busybox:1.37 tar czf - -C /data . >"$OUT/$2"
 }
 
 say "postgres dump"
 jp_compose exec -T postgres pg_dump -U "$PG_USER" -d "$PG_DB" -Fc >"$OUT/postgres.dump"
 
 say "minio data"
-tar_volume "$(vol minio_data)" minio.tar.gz || true
+tar_volume "$(vol minio_data)" minio.tar.gz
 
 say "traefik state"
-tar_volume "$(vol traefik_acme)" acme.tar.gz || true
-tar_volume "$(vol traefik_dynamic)" traefik_dynamic.tar.gz || true
+tar_volume "$(vol traefik_acme)" acme.tar.gz
+tar_volume "$(vol traefik_dynamic)" traefik_dynamic.tar.gz
 
-if ((REGISTRY)); then say "registry"; tar_volume "$(vol registry_data)" registry.tar.gz || true; fi
+if ((REGISTRY)); then say "registry"; tar_volume "$(vol registry_data)" registry.tar.gz; fi
 
 if ((TENANT)); then
   say "tenant volumes (add-ons / databases)"
   mkdir -p "$OUT/tenant-volumes"
+  tenant_volumes="$("${JP_DOCKER_CMD[@]}" volume ls -q --filter label=jp.managed=true)"
   while read -r v; do
     [[ -n "$v" ]] || continue
-    "${JP_DOCKER_CMD[@]}" run --rm -v "$v":/data:ro -v "$OUT/tenant-volumes":/out busybox:1.37 tar czf "/out/$v.tar.gz" -C /data . || warn "failed: $v"
-  done < <({ "${JP_DOCKER_CMD[@]}" volume ls -q --filter label=jp.managed=true
-            "${JP_DOCKER_CMD[@]}" volume ls -q --filter name=jp-addon-
-            "${JP_DOCKER_CMD[@]}" volume ls -q --filter name=jp-db-; } | sort -u)
+    tar_volume "$v" "tenant-volumes/$v.tar.gz"
+  done <<<"$tenant_volumes"
 fi
 
 say "env"
@@ -104,10 +109,20 @@ for f in "$OUT"/*.tar.gz "$OUT"/tenant-volumes/*.tar.gz; do
   tar -tzf "$f" >/dev/null 2>&1 || { err "corrupt archive: $f"; FAIL=1; }
 done
 ((FAIL == 0)) || die "backup verification FAILED: $OUT"
+mv -T -- "$OUT" "$FINAL"
+OUT="$FINAL"
+trap - EXIT
 ok "backup verified: $OUT ($(du -sh "$OUT" | cut -f1), $TABLES tables with data)"
 
 if ((KEEP > 0)); then
-  mapfile -t old < <(ls -1dt "$DEST"/jp-backup-* 2>/dev/null | tail -n +$((KEEP + 1)))
-  for d in "${old[@]}"; do rm -rf -- "$d"; say "pruned $d"; done
+  # Only prune timestamped directories made by this script, never arbitrary matches.
+  count=1
+  while IFS= read -r d; do
+    [[ "$d" =~ ^jp-backup-[0-9]{8}T[0-9]{6}Z$ ]] || continue
+    d="$DEST/$d"
+    [[ "$d" != "$OUT" && -f "$d/MANIFEST.sha256" && -f "$d/backup.json" ]] || continue
+    count=$((count + 1))
+    if ((count > KEEP)); then rm -rf -- "$d"; say "pruned $d"; fi
+  done < <(find "$DEST" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort -r)
 fi
 echo "$OUT"

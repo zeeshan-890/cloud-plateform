@@ -15,7 +15,7 @@ test.describe("server inventory", () => {
 
     await page.getByTestId("server-name").fill(name);
     await page.getByTestId("server-prefer").selectOption("private");
-    await page.getByTestId("server-public").fill("92.4.70.208");
+    await page.getByTestId("server-public").fill("203.0.113.42");
     // prefer=private without a private address is rejected before any request is sent
     await expect(page.getByRole("note")).toContainText("private address is required");
     await expect(page.getByTestId("server-save")).toBeDisabled();
@@ -28,7 +28,7 @@ test.describe("server inventory", () => {
 
     const row = page.getByRole("row", { name: new RegExp(name) });
     await expect(row).toContainText("10.0.0.88");
-    await expect(row).toContainText("92.4.70.208");
+    await expect(row).toContainText("203.0.113.42");
     await expect(row).toContainText("5432 - private");
 
     // what the UI saved is what the API stores

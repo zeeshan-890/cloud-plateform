@@ -163,7 +163,9 @@ func (f *fakeIdentity) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(code)
 		_ = json.NewEncoder(w).Encode(v)
 	}
-	errBody := func(code int, msg string) { write(code, map[string]any{"error": map[string]string{"code": "x", "message": msg}}) }
+	errBody := func(code int, msg string) {
+		write(code, map[string]any{"error": map[string]string{"code": "x", "message": msg}})
+	}
 	p := r.URL.Path
 	switch {
 	case r.Method == "POST" && p == "/internal/users":

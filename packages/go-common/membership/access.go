@@ -45,7 +45,9 @@ const (
 var levelRank = map[Level]int{LevelNone: 0, LevelView: 1, LevelManage: 2}
 
 // AtLeast reports whether l satisfies need.
-func (l Level) AtLeast(need Level) bool { return levelRank[l] >= levelRank[need] }
+func (l Level) AtLeast(need Level) bool {
+	return ValidLevel(l) && ValidLevel(need) && levelRank[l] >= levelRank[need]
+}
 
 // Access is what a user may do inside one project.
 type Access struct {
@@ -77,8 +79,8 @@ func (a *Access) Any() bool {
 	if a.Full {
 		return true
 	}
-	for _, l := range a.Areas {
-		if l.AtLeast(LevelView) {
+	for area, l := range a.Areas {
+		if ValidArea(area) && l.AtLeast(LevelView) {
 			return true
 		}
 	}
@@ -107,6 +109,9 @@ const accessTTL = 5 * time.Second
 // the user is not a member of the org. Results are cached briefly (revocations take effect
 // within accessTTL).
 func (c *Client) Access(r *http.Request, orgID, projectID, userID string) (*Access, error) {
+	if !validID(orgID) || !validID(projectID) || !validID(userID) {
+		return nil, nil
+	}
 	if c == nil || c.OrgURL == "" {
 		return nil, fmt.Errorf("organization service not configured")
 	}
@@ -137,6 +142,9 @@ func (c *Client) Access(r *http.Request, orgID, projectID, userID string) (*Acce
 		if err := json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 1<<16)).Decode(&a); err != nil {
 			return nil, err
 		}
+		if !a.Role.AtLeast(Viewer) || (a.Full && !a.Role.AtLeast(Admin)) {
+			return nil, fmt.Errorf("invalid organization access response")
+		}
 		out = &a
 	default:
 		return nil, fmt.Errorf("organization service status %d", resp.StatusCode)
@@ -154,6 +162,10 @@ func (c *Client) Access(r *http.Request, orgID, projectID, userID string) (*Acce
 // belong to the org, and the user's access on `area` must be at least `need` (org owner/admin always pass).
 // It writes the HTTP error and returns ok=false on failure; it FAILS CLOSED on lookup problems.
 func (c *Client) RequireArea(w http.ResponseWriter, r *http.Request, orgID, projectID, userID string, area Area, need Level) (*Access, bool) {
+	if !ValidArea(area) || !need.AtLeast(LevelView) {
+		httpx.Error(w, http.StatusForbidden, "forbidden", "invalid access requirement")
+		return nil, false
+	}
 	if ok := c.checkProject(w, r, orgID, projectID); !ok {
 		return nil, false
 	}
@@ -185,9 +197,17 @@ func (c *Client) RequireOrgAdmin(w http.ResponseWriter, r *http.Request, orgID, 
 	return ok
 }
 
-// checkProject verifies projectID belongs to orgID (404 otherwise). Cached 30s on success.
+// checkProject verifies projectID belongs to orgID (404 otherwise). Cached 5s on success.
 func (c *Client) checkProject(w http.ResponseWriter, r *http.Request, orgID, projectID string) bool {
-	if c.ProjectURL == "" || projectID == "" {
+	if c == nil {
+		httpx.Error(w, http.StatusBadGateway, "bad_gateway", "project check unavailable")
+		return false
+	}
+	if !validID(orgID) || !validID(projectID) {
+		httpx.Error(w, http.StatusNotFound, "not_found", "project not found")
+		return false
+	}
+	if c.ProjectURL == "" {
 		return true
 	}
 	key := orgID + "|" + projectID
@@ -236,6 +256,9 @@ func (c *Client) checkProject(w http.ResponseWriter, r *http.Request, orgID, pro
 // AccessibleProjects returns which projects of the org the user may see
 // (GET /internal/orgs/{orgId}/users/{userId}/projects). Not a member -> ok=false.
 func (c *Client) AccessibleProjects(r *http.Request, orgID, userID string) (ProjectScope, bool, error) {
+	if !validID(orgID) || !validID(userID) {
+		return ProjectScope{}, false, nil
+	}
 	if c == nil || c.OrgURL == "" {
 		return ProjectScope{}, false, fmt.Errorf("organization service not configured")
 	}

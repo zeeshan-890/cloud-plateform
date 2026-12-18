@@ -947,15 +947,15 @@ func (h *Handler) issueTokens(r *http.Request, user *store.User) (*tokenPair, er
 
 func publicUser(u *store.User) map[string]any {
 	return map[string]any{
-		"id":           u.ID,
-		"email":        u.Email,
-		"name":         u.Name,
-		"username":     u.Username,
-		"managed":      u.ManagedOrgID != nil,
+		"id":                   u.ID,
+		"email":                u.Email,
+		"name":                 u.Name,
+		"username":             u.Username,
+		"managed":              u.ManagedOrgID != nil,
 		"must_change_password": u.MustChangePassword,
-		"is_admin":     u.IsAdmin,
-		"totp_enabled": u.TOTPEnabled,
-		"created_at":   u.CreatedAt,
+		"is_admin":             u.IsAdmin,
+		"totp_enabled":         u.TOTPEnabled,
+		"created_at":           u.CreatedAt,
 	}
 }
 

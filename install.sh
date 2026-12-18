@@ -75,6 +75,8 @@ parse_args() {
     shift
   done
   case "$REGISTRATION" in closed|invite|open) ;; *) die "--registration must be closed, invite or open" ;; esac
+  case "$TIER" in auto|small|medium|large|xlarge) ;; *) die "invalid --tier: $TIER" ;; esac
+  [[ -z "$SWAP" || "$SWAP" =~ ^[1-9][0-9]*G$ ]] || die "--swap requires a positive number of GiB, e.g. 2G"
   if [[ "$IP_ONLY" == true && -n "$DOMAIN" ]]; then die "--ip-only and --domain are mutually exclusive"; fi
 }
 
@@ -148,9 +150,12 @@ install_base_tools() {
 setup_swap() {
   [[ -n "$SWAP" ]] || return 0
   if [[ -n "$(swapon --show --noheadings 2>/dev/null)" ]]; then ok "swap already present"; return 0; fi
+  [[ ! -e /swapfile && ! -L /swapfile ]] || die "refusing to overwrite /swapfile"
   log "creating $SWAP swapfile at /swapfile"
   $SUDO fallocate -l "$SWAP" /swapfile 2>/dev/null || $SUDO dd if=/dev/zero of=/swapfile bs=1M count="$(( ${SWAP%G} * 1024 ))" status=none
-  $SUDO chmod 600 /swapfile && $SUDO mkswap /swapfile >/dev/null && $SUDO swapon /swapfile
+  $SUDO chmod 600 /swapfile
+  $SUDO mkswap /swapfile >/dev/null
+  $SUDO swapon /swapfile
   grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' | $SUDO tee -a /etc/fstab >/dev/null
 }
 
@@ -415,6 +420,10 @@ write_env() {
     } >"$ENV_FILE"
   fi
   chmod 600 "$ENV_FILE"
+  # Keep an existing installation's mode for firewall, DNS and health checks on re-runs.
+  if [[ "$ENV_CREATED" == false ]] && grep -q '^MANAGEMENT_DOMAIN=' "$ENV_FILE"; then
+    if grep -q '^MANAGEMENT_DOMAIN=.' "$ENV_FILE"; then IP_ONLY=false; else IP_ONLY=true; fi
+  fi
 
   local root_domain panel tls public_url cors dash_bind ip_dashes sock_gid dash_pw dash_hash
   if [[ "$IP_ONLY" == true ]]; then
@@ -551,9 +560,11 @@ verify_stack() {
   [[ "$base" == "http://127.0.0.1:" ]] && base="http://127.0.0.1"
   local host_hdr="localhost"
   if [[ "$IP_ONLY" != true ]]; then host_hdr="$(grep -E '^MANAGEMENT_DOMAIN=' .env | cut -d= -f2-)"; fi
-  if curl -fsS --max-time 5 -H "Host: ${host_hdr}" -o /dev/null "${base}/api/v1/auth/bootstrap/status" 2>/dev/null ||
-     curl -sS --max-time 5 -H "Host: ${host_hdr}" -o /dev/null -w '%{http_code}' "${base}/healthz" 2>/dev/null | grep -qE '^(2|3|4)'; then
+  if curl -fsS --max-time 5 -H "Host: ${host_hdr}" -o /dev/null -w '%{http_code}' "${base}/api/v1/auth/bootstrap/status" 2>/dev/null | grep -qx 200; then
     ok_edge=true; ok "traefik routes ${host_hdr} -> gateway"
+  elif grep -qx 'TLS_ENABLED=true' .env && curl -fsS --max-time 5 --resolve "${host_hdr}:443:127.0.0.1" \
+       -o /dev/null -w '%{http_code}' "https://${host_hdr}/api/v1/auth/bootstrap/status" 2>/dev/null | grep -qx 200; then
+    ok_edge=true; ok "traefik routes ${host_hdr} -> gateway over TLS"
   fi
 
   if [[ "$ok_gw" != true || "$ok_ui" != true ]]; then
@@ -580,7 +591,9 @@ print_summary() {
   echo "               Registration is '$(grep -E '^REGISTRATION_MODE=' "$ROOT_DIR/.env" | cut -d= -f2-)' afterwards (invite-only unless changed)."
   echo "  Config:      $ROOT_DIR/.env   (chmod 600; BACK IT UP - SECRETS_MASTER_KEY cannot be recovered)"
   echo "  Operate:     scripts/backup.sh | scripts/upgrade.sh | scripts/jp-up.sh --monitoring | ./uninstall.sh"
-  echo "  Traefik UI:  ssh -L 8080:127.0.0.1:8080 <server>  ->  http://localhost:8080/dashboard/  (user admin, password: TRAEFIK_DASHBOARD_PASSWORD in .env)"
+  if grep -qx 'TRAEFIK_DASHBOARD=true' "$ROOT_DIR/.env"; then
+    echo "  Traefik UI:  ssh -L 8080:127.0.0.1:8080 <server>  ->  http://localhost:8080/dashboard/  (user admin, password: TRAEFIK_DASHBOARD_PASSWORD in .env)"
+  fi
   if [[ "$IP_ONLY" != true && -n "$panel" ]]; then
     echo "  DNS needed:  A ${panel} and wildcard A *.$(grep -E '^ROOT_DOMAIN=' "$ROOT_DIR/.env" | cut -d= -f2-) -> ${PUBLIC_IP}"
   fi
@@ -597,9 +610,9 @@ main() {
   tune_kernel
   locate_repo
   decide_mode
+  write_env
   configure_firewall
   isolate_host
-  write_env
   check_dns
   start_stack
   if verify_stack; then print_summary; else die "installation finished but the platform is not healthy yet"; fi

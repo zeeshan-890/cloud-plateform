@@ -9,12 +9,14 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"reflect"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/jp-cloud/events"
 	"github.com/jp-cloud/go-common/httpx"
+	"github.com/jp-cloud/repository/internal/cd"
 	"github.com/jp-cloud/repository/internal/store"
 )
 
@@ -154,13 +156,17 @@ type pushCommit struct {
 
 // ciHold is what is remembered between a push and the CI result when a connection waits for CI.
 type ciHold struct {
-	Branch  string `json:"branch"`
-	Message string `json:"message"`
-	Source  string `json:"source"`
-	Preview bool   `json:"preview"`
+	Settings cd.Settings `json:"settings"`
+	Branch   string      `json:"branch"`
+	Message  string      `json:"message"`
+	Source   string      `json:"source"`
+	Preview  bool        `json:"preview"`
 }
 
-func ciKey(repoID, sha string) string { return "jp:cd:ci:" + repoID + ":" + strings.ToLower(sha) }
+// One commit can be pushed to several branches, with different CI checks and deployment targets.
+func ciKey(repoID, sha, branch string) string {
+	return "jp:cd:ci:" + repoID + ":" + strings.ToLower(sha) + ":" + branch
+}
 
 func (h *Handler) handlePush(w http.ResponseWriter, r *http.Request, body []byte, repos []store.WebhookRepo) {
 	var p struct {
@@ -227,8 +233,9 @@ func (h *Handler) holdForCI(ctx context.Context, repo store.Repo, sha string, ho
 	if h.Redis == nil {
 		return false
 	}
+	hold.Settings = repo.CD()
 	raw, _ := json.Marshal(hold)
-	return h.Redis.Set(ctx, ciKey(repo.ID, sha), raw, 24*time.Hour).Err() == nil
+	return h.Redis.Set(ctx, ciKey(repo.ID, sha, hold.Branch), raw, 24*time.Hour).Err() == nil
 }
 
 // handleCI releases the deployments that wait for CI: a successful check_suite (GitHub Actions) or workflow_run of the
@@ -238,6 +245,7 @@ func (h *Handler) handleCI(w http.ResponseWriter, r *http.Request, event string,
 		Action     string `json:"action"`
 		CheckSuite struct {
 			HeadSHA    string `json:"head_sha"`
+			HeadBranch string `json:"head_branch"`
 			Conclusion string `json:"conclusion"`
 			App        struct {
 				Slug string `json:"slug"`
@@ -245,6 +253,7 @@ func (h *Handler) handleCI(w http.ResponseWriter, r *http.Request, event string,
 		} `json:"check_suite"`
 		WorkflowRun struct {
 			HeadSHA    string `json:"head_sha"`
+			HeadBranch string `json:"head_branch"`
 			Conclusion string `json:"conclusion"`
 		} `json:"workflow_run"`
 	}
@@ -252,26 +261,26 @@ func (h *Handler) handleCI(w http.ResponseWriter, r *http.Request, event string,
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "invalid JSON")
 		return
 	}
-	sha, conclusion := p.WorkflowRun.HeadSHA, p.WorkflowRun.Conclusion
+	sha, branch, conclusion := p.WorkflowRun.HeadSHA, p.WorkflowRun.HeadBranch, p.WorkflowRun.Conclusion
 	if event == "check_suite" {
-		sha, conclusion = p.CheckSuite.HeadSHA, p.CheckSuite.Conclusion
+		sha, branch, conclusion = p.CheckSuite.HeadSHA, p.CheckSuite.HeadBranch, p.CheckSuite.Conclusion
 		// only the GitHub Actions suite counts: other apps (coverage bots, ...) finish at unrelated times
 		if p.CheckSuite.App.Slug != "github-actions" {
 			httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "ignored": "check suite of another app"})
 			return
 		}
 	}
-	if p.Action != "completed" || !regexp.MustCompile(`^[0-9a-fA-F]{7,64}$`).MatchString(sha) {
+	if p.Action != "completed" || !branchRe.MatchString(branch) || !regexp.MustCompile(`^[0-9a-fA-F]{7,64}$`).MatchString(sha) {
 		httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "ignored": "not a completed run of a commit"})
 		return
 	}
 	pass := conclusion == "success" || (event == "check_suite" && (conclusion == "neutral" || conclusion == "skipped"))
 	released, dropped := 0, 0
 	for _, c := range repos {
-		if !c.RequireCI || h.Redis == nil {
+		if h.Redis == nil {
 			continue
 		}
-		raw, err := h.Redis.GetDel(r.Context(), ciKey(c.ID, sha)).Bytes()
+		raw, err := h.Redis.GetDel(r.Context(), ciKey(c.ID, sha, branch)).Bytes()
 		if err != nil {
 			continue
 		}
@@ -281,7 +290,11 @@ func (h *Handler) handleCI(w http.ResponseWriter, r *http.Request, event string,
 			continue
 		}
 		var hold ciHold
-		if json.Unmarshal(raw, &hold) != nil {
+		// Never deploy a different directory or apply obsolete authorization
+		// after an operator has changed this connection while CI was running.
+		if json.Unmarshal(raw, &hold) != nil || !c.RequireCI || hold.Branch != branch ||
+			!reflect.DeepEqual(hold.Settings, c.CD()) {
+			dropped++
 			continue
 		}
 		if h.createDeploy(r, c.Repo, sha, hold.Branch, 0, hold.Message, hold.Source, hold.Preview, false) {

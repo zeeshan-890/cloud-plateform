@@ -3,7 +3,7 @@ import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 export const ADMIN = {
   email: process.env.E2E_ADMIN_EMAIL || "admin@e2e.test",
-  password: process.env.E2E_ADMIN_PASSWORD || "E2e-Admin-Passw0rd!",
+  password: process.env.E2E_ADMIN_PASSWORD || "",
   name: "E2E Admin",
 };
 
@@ -17,6 +17,7 @@ interface Auth {
 
 /** Make sure the installation has an administrator and return tokens for it. */
 export async function adminTokens(request: APIRequestContext): Promise<Auth> {
+  if (!ADMIN.password) throw new Error("Set E2E_ADMIN_PASSWORD for the disposable test installation");
   const st = await request.get("/api/v1/auth/bootstrap/status");
   expect(st.ok(), "gateway must be reachable").toBeTruthy();
   const { initialized } = (await st.json()) as { initialized: boolean };

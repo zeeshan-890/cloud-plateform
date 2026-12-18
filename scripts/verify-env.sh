@@ -111,6 +111,8 @@ for v in sorted(interp - documented):
 # dead keys
 for name, s in sorted(services.items()):
     for k in sorted((s.get("environment") or {}).keys()):
+        if name == "traefik" and k in ("TRAEFIK_DASHBOARD", "TRAEFIK_METRICS"):
+            continue  # consumed by the Traefik entrypoint in compose
         if k in read_anywhere or k in ("PORT", "MIGRATIONS_DIR", "HOME", "DOCKER_CONFIG", "TRIVY_CACHE_DIR", "GOMEMLIMIT",
                                        "WORK_DIR", "TLS_ENABLED", "ACME_EMAIL", "ACME_STAGING", "MANAGEMENT_DOMAIN",
                                        "TRAEFIK_LOG_LEVEL", "REDIS_PASSWORD", "REDISCLI_AUTH"):

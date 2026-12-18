@@ -145,6 +145,7 @@ func TestDecide(t *testing.T) {
 	prodBranch := base
 	prodBranch.DeployBranch = "production"
 	check("custom deploy branch deploys", prodBranch, "production", "m", touch, Decision{Deploy: true})
+	check("different case is a separate branch", prodBranch, "Production", "m", touch, Decision{Deploy: true, Preview: true})
 	check("default branch is now a preview", prodBranch, "main", "m", touch, Decision{Deploy: true, Preview: true})
 
 	ci := base

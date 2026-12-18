@@ -5,3 +5,13 @@ node_modules
 .env*
 Dockerfile
 .dockerignore
+out
+coverage
+playwright-report
+test-results
+shots
+*.tsbuildinfo
+**/.env*
+**/*.pem
+**/*.key
+**/*.log

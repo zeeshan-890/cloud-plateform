@@ -1,23 +1,19 @@
 # Feature status
 
-Every row names the Go test file(s) that back it. Statuses (only these are used):
-
-* **Unit-tested** - behaviour exercised by the listed tests (fakes / `httptest`, no real Docker, DNS, GitHub or Let's Encrypt).
-* **Implemented** - code exists but no automated test covers the claim yet. Treat as unverified.
-* **Removed** - not provided (any earlier claim was withdrawn).
-
-The **e2e** column is filled from the black-box suite in `e2e/` run against a deployed server (empty = no e2e test covers it yet). Last full run on a real server: 32/32 backend e2e tests and 40/40 UI Playwright tests passed.
-Paths are relative to the repository root.
+This matrix links claims to tests or implementation checks. **Unit-tested** means a package test exercises the
+behavior, often with fakes. **Implemented** identifies functionality that still needs an integration check.
+The e2e column identifies scenarios to run against a disposable deployment. A listed test is not a record
+of a passing run. See [Testing](TESTING.md) for instructions. Paths are relative to the repository root.
 
 ## Platform and operations
 
 | Feature | Status | Verified by | e2e |
 |---|---|---|---|
-| 21 Go services + dashboard + CLI build in one workspace and standalone (`GOWORK=off`) | Implemented | CI jobs `go`, `images` | |
+| Go workspace, standalone service builds (including the node agent) and dashboard build | Implemented | CI jobs `go`, `dashboard`, `images` | |
 | Compose: required secrets enforced, loopback-only datastores, no insecure defaults | Implemented | CI job `compose` (config, grep, port check) | |
 | Env contract (code vs compose vs `.env.example`) | Implemented | `scripts/verify-env.sh` (CI) | |
 | Installer, firewall incl. Oracle REJECT rule, secret generation | Implemented | shellcheck / `bash -n` in CI | `TestSecurity_InfrastructurePortsNotPublic`; host isolation: `TestSecurity_TenantContainerCannotReachPlatform` |
-| Backup / restore / upgrade with verification and rollback | Implemented | shellcheck only | |
+| Backup / restore / upgrade with verification and rollback | Implemented | `scripts/tests/operations.sh` checks failure handling; shellcheck and `bash -n` in CI | |
 | Config loading: production refuses weak `JWT_SECRET` / missing `INTERNAL_TOKEN` | Unit-tested | `packages/go-common/config/config_test.go` | |
 
 ## Identity, users and access
@@ -31,6 +27,8 @@ Paths are relative to the repository root.
 | JWT, token revocation, middleware | Unit-tested | `packages/go-common/jwt/jwt_test.go`, `revocation/revocation_test.go`, `middleware/middleware_test.go` | |
 | Fixed-window rate limiting (Redis) | Unit-tested | `packages/go-common/ratelimit/ratelimit_test.go` | `TestAuth_LoginRateLimit` |
 | Trusted-proxy client IP | Unit-tested | `packages/go-common/clientip/clientip_test.go` | |
+| JSON decoding rejects trailing data and enforces the limit on the whole body | Unit-tested | `packages/go-common/httpx/httpx_test.go` (`TestDecodeLimitChecksWholeBody`) | |
+| Signed service clients refuse redirects | Unit-tested | `packages/go-common/internalauth/internalauth_test.go` (`TestSignedClientDoesNotFollowRedirects`) | |
 | Internal-token protection of `/internal/*` | Unit-tested | `packages/go-common/internalauth/internalauth_test.go`, `httpx/httpx_test.go` | `TestSecurity_InternalEndpointsNotExposed` |
 | Per-project area grants (fail-closed `RequireArea`), presets, secrets-reveal flag | Unit-tested | `packages/go-common/membership/membership_test.go`, `services/organization/internal/handlers/handlers_test.go` | `TestUsers_RestrictedAccessAndIsolation`; UI `access.spec.ts` |
 | Area enforcement per service | Unit-tested | `services/{addon,ai,build,certificate,database,deployment,domain,registry,repository,runtime,scheduler,secret,storage}/internal/handlers/{authz,access}_test.go` | `TestUsers_RestrictedAccessAndIsolation`, `TestSecurity_AuthenticationRequiredEverywhere` |
@@ -43,7 +41,7 @@ Paths are relative to the repository root.
 | Projects, `jp.yaml` desired state and drift | Unit-tested | `services/project/internal/handlers/handlers_test.go`, `packages/go-common/jpconfig/jpconfig_test.go` | `TestProjectDelete_CascadesEverywhere`; UI `workspace.spec.ts` |
 | GitHub App client | Unit-tested | `services/repository/internal/githubapp/client_test.go` | |
 | Repository connect, webhooks (per-repo secret), encrypted tokens | Unit-tested | `services/repository/internal/handlers/handlers_test.go`, `store/store_test.go`, `secbox/secbox_test.go` | `TestGit_ConnectValidationRejectsDangerousURLs`, `TestGit_PublicRepoBuildDeployWebhook` |
-| Continuous deployment: root directory (monorepo), auto-deploy, production branch, path filters, `[skip ci]`, wait for CI, per-connection webhooks, webhook install/rotate, folder browser | Unit-tested | `services/repository/internal/cd/cd_test.go`, `handlers/cd_test.go`, `services/worker/internal/worker/worker_test.go` | `apps/dashboard/e2e-ui/cd.spec.ts` (real stack). Not built: GitLab/Bitbucket, tag deploys, approval gates. See [CONTINUOUS_DEPLOYMENT.md](CONTINUOUS_DEPLOYMENT.md) |
+| Continuous deployment: root directory (monorepo), auto-deploy, production branch, path filters, `[skip ci]`, wait for matching CI (same branch, commit and unchanged settings), per-connection webhooks, webhook install/rotate, folder browser | Unit-tested | `services/repository/internal/cd/cd_test.go`, `handlers/cd_test.go`, `services/worker/internal/worker/worker_test.go` | `apps/dashboard/e2e-ui/cd.spec.ts` (real stack). Not built: GitLab/Bitbucket, tag deploys, approval gates. See [CONTINUOUS_DEPLOYMENT.md](CONTINUOUS_DEPLOYMENT.md) |
 | Git clone safety (allow-list, no option injection, no token in URL) | Unit-tested | `services/worker/internal/gitx/gitx_test.go` | `TestGit_PublicRepoBuildDeployWebhook` |
 | Build records / logs | Unit-tested | `services/build/internal/handlers/handlers_test.go` | |
 | Worker pipeline, Dockerfile generation, `jp.yaml` build config, log redaction | Unit-tested | `services/worker/internal/worker/worker_test.go`, `dockerfile/dockerfile_test.go`, `jpyaml/jpyaml_test.go`, `redact/redact_test.go` | `TestGit_PublicRepoBuildDeployWebhook` |
@@ -74,8 +72,8 @@ Paths are relative to the repository root.
 | Logging / metrics | Unit-tested | `services/logging/internal/handlers/handlers_test.go`, `services/metrics/internal/handlers/handlers_test.go` | `TestResources_NoLeaksNoRestartsUnderLoad` |
 | Notifications (SMTP) | Unit-tested | `services/notification/internal/handlers/handlers_test.go` | |
 | AI explanations (OpenAI-compatible, Gemini, OpenRouter), key encryption, redaction | Unit-tested | `services/ai/internal/llm/llm_test.go`, `crypt/crypt_test.go`, `redact/redact_test.go`, `handlers/handlers_test.go` | |
-| Server inventory and one-command join (Cluster page): join token + script, firewall opening, peer connectivity tests, plain-language diagnosis (blocked port, closed port, private-network mismatch), configuration and on-demand checks only (no resident agent) | Unit-tested | `services/gateway/internal/gateway/servers_test.go`, `join_test.go` | `apps/dashboard/e2e-ui/servers.spec.ts`; run for real on two Oracle servers (clean join, port blocked by Oracle NSG, closed port, other private network, all green) |
-| Project placement on other servers: node agent, remote runtime (fixed private-IP ports, per-server reconcile/delete, fail-closed), upstream routes, join command with node mode, project "Runs on" setting | Unit-tested | `services/node/internal/agent/agent_test.go`, `services/runtime/internal/manager/nodes_test.go`, `services/runtime/internal/handlers/nodes_test.go`, `services/domain/internal/traefikcfg/upstreams_test.go`, `services/gateway/internal/gateway/join_test.go` | `e2e/multiserver_test.go` (real second server: deploy, edge routing, remote add-on, move guard, 0 failures in 1,013 requests during a rolling redeploy, delete cleanup); UI `servers.spec.ts` |
+| Server inventory and one-command join (Cluster page): join token + script, firewall opening, peer connectivity tests, plain-language diagnosis (blocked port, closed port, private-network mismatch), inventory-only registration or project hosting via the node agent | Unit-tested | `services/gateway/internal/gateway/servers_test.go`, `join_test.go` | `apps/dashboard/e2e-ui/servers.spec.ts` |
+| Project placement on other servers: node agent, remote runtime (fixed private-IP ports, per-server reconcile/delete, fail-closed), upstream routes, join command with node mode, project "Runs on" setting | Unit-tested | `services/node/internal/agent/agent_test.go`, `services/runtime/internal/manager/nodes_test.go`, `services/runtime/internal/handlers/nodes_test.go`, `services/domain/internal/traefikcfg/upstreams_test.go`, `services/gateway/internal/gateway/join_test.go` | `e2e/multiserver_test.go` (real second server: deploy, edge routing, remote add-on, move guard, rolling redeploy under traffic, delete cleanup); UI `servers.spec.ts` |
 | Gateway routing, error shape, platform admin pages | Unit-tested | `services/gateway/internal/gateway/gateway_test.go`, `proxy/proxy_test.go`, `static/static_test.go` | `TestSystem_AdminEndpoints`, `TestSecurity_NoStackTraceOrSecretsInErrors`, `TestSecurity_BodyLimits`; UI `ui.spec.ts` |
 | CLI API client | Unit-tested | `apps/cli/internal/api/client_test.go`, `openapi_test.go` | |
 | Events (Redis Streams) | Unit-tested | `packages/events/events_test.go` | |

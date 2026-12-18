@@ -67,3 +67,53 @@ func TestRequireProjectBinding(t *testing.T) {
 		t.Fatalf("project outside org must be 404, got ok=%v %d", ok, rec.Code)
 	}
 }
+
+func TestRequireAreaRejectsInvalidChecks(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/access/") {
+			_, _ = w.Write([]byte(`{"role":"owner","full":true}`))
+		}
+	}))
+	defer srv.Close()
+	c := New(srv.URL, srv.URL)
+	for _, tc := range []struct {
+		project string
+		area    Area
+		need    Level
+		want    int
+	}{
+		{"p", AreaSecrets, LevelManage, 200},
+		{"p", AreaSecrets, Level("typo"), 403},
+		{"p", AreaSecrets, LevelNone, 403},
+		{"p", Area("typo"), LevelView, 403},
+		{"", AreaSecrets, LevelView, 404},
+		{"p|other", AreaSecrets, LevelView, 404},
+		{"p/other", AreaSecrets, LevelView, 404},
+	} {
+		rec := httptest.NewRecorder()
+		_, ok := c.RequireArea(rec, httptest.NewRequest("GET", "/", nil), "o", tc.project, "u", tc.area, tc.need)
+		if ok != (tc.want == 200) || rec.Code != tc.want {
+			t.Errorf("%+v: got ok=%v status=%d", tc, ok, rec.Code)
+		}
+	}
+	if Viewer.AtLeast(Role("typo")) || LevelNone.AtLeast(Level("typo")) {
+		t.Error("unknown requirements must fail closed")
+	}
+}
+
+func TestRequireAreaRejectsInconsistentGrants(t *testing.T) {
+	for _, body := range []string{
+		`{"role":"member","full":true}`,
+		`{"areas":{"secrets":"manage"}}`,
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte(body))
+		}))
+		defer srv.Close()
+		rec := httptest.NewRecorder()
+		_, ok := New(srv.URL, "").RequireArea(rec, httptest.NewRequest("GET", "/", nil), "o", "p", "u", AreaSecrets, LevelView)
+		if ok || rec.Code != http.StatusBadGateway {
+			t.Errorf("%s: got ok=%v status=%d", body, ok, rec.Code)
+		}
+	}
+}

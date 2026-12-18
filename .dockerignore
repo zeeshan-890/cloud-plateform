@@ -1,0 +1,24 @@
+# Only inputs used by the service, worker and MinIO Dockerfiles.
+**
+!packages/
+!packages/go-common/
+!packages/go-common/**
+!packages/events/
+!packages/events/**
+!services/
+!services/**
+!infra/
+!infra/docker/
+!infra/docker/github_known_hosts
+**/.env*
+**/.git
+**/node_modules
+**/*.key
+**/*.pem
+**/*.exe
+**/*.log
+**/*.test
+**/*.pfx
+**/*.p12
+**/id_rsa
+**/id_ed25519

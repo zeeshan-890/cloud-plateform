@@ -1,12 +1,12 @@
 ﻿# scheduler service
 
-Single-node slot assignment, health-check loop, restart policy, rolling-update stub, **cron schedules**, and **cleanup jobs**.
+Consumes deployment events, asks runtime to start and supervise workloads, fires cron jobs and cleans up expired previews and orphaned images.
 
 ## Streams
 
 | Stream | Group | Purpose |
 |--------|-------|---------|
-| `jp.deploy` | `jp-scheduler` | Start runtime on `deploy.updated` (ready) |
+| `jp.deploy` | `jp-scheduler` | Start runtime on `deploy.updated` with status `deploying` |
 | `jp.cleanup` | `jp-cleanup` | Orphan images + expired preview deploys |
 | `jp.jobs` | `jp-jobs` | Cron-triggered runtime jobs |
 
@@ -16,9 +16,7 @@ Single-node slot assignment, health-check loop, restart policy, rolling-update s
 - `DELETE /orgs/{orgId}/projects/{projectId}/cron/{cronId}`
 - Expressions: `@hourly`, `@daily`, `@every 5m`, or `M H * * *`
 
-## Queues stub
-
-- `GET .../queues` — lists platform Redis Streams (user queues stub)
+Reading cron schedules requires `runtime:view`. Adding or deleting a schedule requires `runtime:manage`. Schedules are stored in Redis and omitted from platform backups.
 
 | Env | Default |
 |-----|---------|
@@ -26,7 +24,6 @@ Single-node slot assignment, health-check loop, restart policy, rolling-update s
 | `RUNTIME_URL` | `http://runtime:8010` |
 | `REGISTRY_URL` | `http://registry-api:8009` |
 | `DEPLOYMENT_URL` | `http://deployment:8006` |
-| `SCHEDULER_SLOT` | `node-1` |
 | `CLEANUP_INTERVAL` | `1h` |
 | `PREVIEW_TTL` | `72h` |
 | `ORPHAN_IMAGE_TTL` | `168h` |

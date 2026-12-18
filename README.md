@@ -1,12 +1,8 @@
 # JP Cloud
 
-A self-hosted application platform (one control-plane server; projects can also run on additional servers): connect a Git repository, JP builds it in Docker, runs it in an isolated
-container behind Traefik, gives it a hostname, TLS, secrets, a database and other add-ons. It is a set of Go microservices
-(21), a Next.js dashboard, a `jp` CLI and a Docker Compose stack.
+A self-hosted application platform. Connect a Git repository, build it in Docker, and run it behind Traefik with a hostname, TLS, secrets, databases, and other add-ons. The project has 21 control-plane Go services, a node agent for additional servers, a Next.js dashboard, the `jp` CLI, and a Docker Compose stack.
 
-It runs on **one server** (Linux, x86_64 or arm64, >= 4 GB RAM). There is no multi-node scheduling, no Kubernetes and
-no hosted offering. Read [docs/SECURITY.md](docs/SECURITY.md) before exposing it to people you do not trust: the
-platform builds and runs customer code through the host Docker daemon, which is root-equivalent.
+The control plane runs on **one Linux server** (x86_64 or arm64, at least 4 GB RAM). Projects can be placed on additional servers. There is no automatic scheduling, Kubernetes support, or hosted offering. Read the [security model](docs/SECURITY.md) before exposing an installation to untrusted users. The platform builds and runs customer code through the host Docker daemon, which grants powerful host access.
 
 ## Install (Linux server)
 
@@ -20,9 +16,10 @@ curl -fsSL https://raw.githubusercontent.com/zeeshan-890/cloud-plateform/main/in
 ```
 
 The installer installs Docker (Oracle Linux/RHEL family, Debian, Ubuntu), generates every secret into a `chmod 600` `.env`,
-opens ports 80/443 (3000 for `--ip-only`) in firewalld/ufw/iptables - including Oracle Cloud's default `REJECT` rule - builds
+opens ports 80/443 (3000 for `--ip-only`) in firewalld/ufw/iptables - including Oracle Cloud's default `REJECT` rule - pulls or builds
 the images, starts the stack and checks `/healthz`. It never overwrites an existing `.env`. The first account you register
-becomes the platform administrator. Full guide: [docs/INSTALLATION.md](docs/INSTALLATION.md). Windows
+becomes the platform administrator. IP-only mode sends setup credentials over HTTP; use it only on a trusted network.
+Full guide: [docs/INSTALLATION.md](docs/INSTALLATION.md). Windows
 (Docker Desktop, local development only): `.\install.ps1`.
 
 ## What it does
@@ -80,8 +77,10 @@ Develop locally: `scripts/jp-up.sh --dev` (Linux/macOS) or `.\install.ps1` (Wind
 [Backup & restore](docs/BACKUP_RESTORE.md) | [Security & threat model](docs/SECURITY.md) |
 [Access control](docs/ACCESS_CONTROL.md) | [Tenant isolation](docs/TENANT_ISOLATION.md) | [Roadmap](docs/ROADMAP.md) | [Domains](docs/DOMAINS.md) | [Add-ons](docs/ADDONS.md) |
 [Environment variables](docs/ENVIRONMENT.md) | [Testing](docs/TESTING.md) | [Development](docs/DEVELOPMENT.md) |
-[Release](docs/RELEASE.md) | [Feature status](docs/FEATURE_STATUS.md)
+[Release](docs/RELEASE.md) | [Feature status](docs/FEATURE_STATUS.md) | [Repository audit](docs/AUDIT.md)
 
-## License
+## Contributing and support
 
-No license file is included in the repository yet.
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for development and pull request guidance. Use an issue for bugs and feature requests. Report vulnerabilities through [private vulnerability reporting](SECURITY.md). Project interactions follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+Cloudwright is licensed under [Apache-2.0](LICENSE). The project is under active development. Check [feature status](docs/FEATURE_STATUS.md) for what has been tested and the [roadmap](docs/ROADMAP.md) for planned work.

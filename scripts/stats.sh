@@ -12,6 +12,7 @@ echo "go lines (tests):                    $(count_lines services packages apps/
 echo "go test files:                       $(find services packages apps/cli -name '*_test.go' | wc -l)"
 echo "dashboard ts/tsx lines:              $(count_lines apps/dashboard/src \( -name '*.ts' -o -name '*.tsx' \))"
 echo "sql migrations:                      $(find services -path '*/migrations/*.sql' | wc -l)"
-echo "gateway route registrations:         $(grep -cE 'mux\.Handle(Func)?\("(GET|POST|PUT|PATCH|DELETE) ' services/gateway/cmd/main.go)"
-echo "gateway /api/v1 routes:              $(grep -cE 'mux\.Handle(Func)?\("(GET|POST|PUT|PATCH|DELETE) /api/v1' services/gateway/cmd/main.go)"
+routes=services/gateway/internal/gateway/routes.go
+echo "gateway upstream routes:             $(grep -cE '^[[:space:]]+r\("' "$routes")"
+echo "gateway local API routes:            $(grep -cE 'mux\.Handle(Func)?\("[A-Z]+ /api/v1' "$routes")"
 echo "addon catalog entries (DefaultImage): $(grep -c 'DefaultImage' services/addon/internal/catalog/catalog.go 2>/dev/null || echo 0)"

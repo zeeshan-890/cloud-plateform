@@ -1,6 +1,6 @@
 # Multiple servers
 
-One JP installation can run projects on **more than one server**. The control plane (API, database, build, edge) stays on the
+One Cloudwright installation can run projects on **more than one server**. The control plane (API, database, build, edge) stays on the
 first server; additional servers run **whole projects** (the app, its add-ons and databases) and are reached over the private
 network. This page says exactly what that does and does not do.
 
@@ -14,7 +14,7 @@ network. This page says exactly what that does and does not do.
 * **Place a project on a server.** *Project -> Settings -> Runs on* (platform administrators). New deployments, add-ons and
   databases of that project run there; the public domain still points at the control plane's edge, which forwards to the
   server over the private network.
-* **Zero-downtime redeploys** work across servers (verified: 1,013 requests during a rolling redeploy, 0 failures).
+* **Rolling redeploys** use a health gate before draining the previous container. Verify continuity on your infrastructure with the test below.
 
 ## What it is not
 
@@ -42,6 +42,13 @@ network. This page says exactly what that does and does not do.
 * Apps are published on the server's **private IP at a fixed port** chosen by the runtime from 32768-60999 (a fixed port
   survives restarts; a daemon-chosen one does not). The control plane health-checks and routes to `http://<private ip>:<port>`.
 * Re-running the join command rotates the agent secret.
+
+## Network trust
+
+The agent uses HTTP with a per-server token. The registry forwarder passes TCP traffic without adding encryption.
+Use a trusted private network or encrypted tunnel, restrict source addresses, and keep the join command and
+`/etc/jp-node-agent.env` private. The runtime derives the key for stored agent tokens from `JWT_SECRET`.
+Plan to rejoin servers when changing this secret. Back up remote data volumes separately on their hosts.
 
 ## Requirements
 
