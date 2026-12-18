@@ -1,6 +1,6 @@
 # Users and access control
 
-Cloudwright is self-hosted and there is no self-service signup by default and no billing. People get in because an administrator created
+JP Cloud is self-hosted and there is no self-service signup by default and no billing. People get in because an administrator created
 them (or invited them), and what they can see is decided per project and per area.
 
 ## Who can sign in
