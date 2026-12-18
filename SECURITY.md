@@ -4,7 +4,7 @@ JP Cloud runs and builds application code through the host Docker daemon. Review
 
 ## Supported versions
 
-Security fixes target the current `main` branch and the most recent release. Older releases may need an upgrade.
+Security fixes target the current `main` branch. Once releases are published, the latest release will be supported; older releases may need an upgrade.
 
 ## Report a vulnerability
 
