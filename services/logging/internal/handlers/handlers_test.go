@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -231,7 +232,7 @@ func TestPagination(t *testing.T) {
 	if len(out.Entries) != 2 || out.Next == "" {
 		t.Fatalf("page 1: %s", rec.Body)
 	}
-	rec = hs.do("GET", logsPath(orgA, projA)+"?limit=2&before="+out.Next, nil, member)
+	rec = hs.do("GET", logsPath(orgA, projA)+"?limit=2&before="+url.QueryEscape(out.Next), nil, member)
 	var p2 struct{ Entries []store.Entry }
 	_ = json.Unmarshal(rec.Body.Bytes(), &p2)
 	if len(p2.Entries) != 2 || !p2.Entries[0].LoggedAt.Before(out.Entries[1].LoggedAt) {
