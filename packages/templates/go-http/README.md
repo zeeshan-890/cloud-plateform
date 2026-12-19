@@ -9,7 +9,7 @@ go run .
 # GET http://localhost:8080/healthz
 ```
 
-## Deploy with jp
+## Deploy with perch
 
 ```bash
 perch login
