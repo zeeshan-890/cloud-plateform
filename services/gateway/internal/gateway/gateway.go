@@ -123,17 +123,16 @@ func (s *Server) Handler() http.Handler {
 // ---------------------------------------------------------------- route helpers
 
 type opts struct {
-	public   bool
-	admin    bool // platform admin (claim adm) required
-	stream   bool // no write deadline, no request timeout
-	timeout  time.Duration
-	maxBody  int64
-	minRole  membership.Role // org routes: override the default (viewer for reads, member for writes)
-	limit    int64           // per-IP requests per window (0 = none)
-	window   time.Duration
-	perUser  bool
-	rlName   string
-	selfOnly bool
+	public  bool
+	admin   bool // platform admin (claim adm) required
+	stream  bool // no write deadline, no request timeout
+	timeout time.Duration
+	maxBody int64
+	minRole membership.Role // org routes: override the default (viewer for reads, member for writes)
+	limit   int64           // per-IP requests per window (0 = none)
+	window  time.Duration
+	perUser bool
+	rlName  string
 }
 
 const (

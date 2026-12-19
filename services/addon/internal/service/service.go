@@ -16,7 +16,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"github.com/jp-cloud/addon/internal/catalog"
@@ -62,8 +61,6 @@ type Service struct {
 	PollEvery    time.Duration // default 2s
 	ExecTimeout  time.Duration // default 30m
 	Now          func() time.Time
-
-	inflight atomic.Int32
 }
 
 func (s *Service) log() *slog.Logger {

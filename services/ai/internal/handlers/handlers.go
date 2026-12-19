@@ -525,7 +525,6 @@ func (h *Handler) gather(r *http.Request, orgID, projectID string, acc *membersh
 		if deploymentID == "" && json.Unmarshal([]byte(deploys), &wrap) == nil {
 			for _, d := range wrap.Deployments {
 				if d.Status == "failed" && validID(d.ID) {
-					deploymentID = d.ID
 					if buildID == "" && d.BuildID != nil && validID(*d.BuildID) {
 						buildID = *d.BuildID
 					}
