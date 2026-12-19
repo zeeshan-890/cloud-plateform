@@ -1,5 +1,9 @@
 # JP Cloud
 
+[![CI](https://github.com/zeeshan-890/cloud-plateform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zeeshan-890/cloud-plateform/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 A self-hosted application platform. Connect a Git repository, build it in Docker, and run it behind Traefik with a hostname, TLS, secrets, databases, and other add-ons. The project has 21 control-plane Go services, a node agent for additional servers, a Next.js dashboard, the `jp` CLI, and a Docker Compose stack.
 
 The control plane runs on **one Linux server** (x86_64 or arm64, at least 4 GB RAM). Projects can be placed on additional servers. There is no automatic scheduling, Kubernetes support, or hosted offering. Read the [security model](docs/SECURITY.md) before exposing an installation to untrusted users. The platform builds and runs customer code through the host Docker daemon, which grants powerful host access.
@@ -81,6 +85,6 @@ Develop locally: `scripts/jp-up.sh --dev` (Linux/macOS) or `.\install.ps1` (Wind
 
 ## Contributing and support
 
-Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for development and pull request guidance. Use an issue for bugs and feature requests. Report vulnerabilities through [private vulnerability reporting](SECURITY.md). Project interactions follow the [code of conduct](CODE_OF_CONDUCT.md).
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for development and pull request guidance. Use an issue for bugs and feature requests; [SUPPORT.md](SUPPORT.md) says where to ask for help. Report vulnerabilities through [private vulnerability reporting](SECURITY.md). Project interactions follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 JP Cloud is licensed under [Apache-2.0](LICENSE). The project is under active development. Check [feature status](docs/FEATURE_STATUS.md) for what has been tested and the [roadmap](docs/ROADMAP.md) for planned work.

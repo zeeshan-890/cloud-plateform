@@ -1,0 +1,13 @@
+# Requested as reviewers automatically when a pull request touches these paths.
+# The last matching line wins.
+*                                   @zeeshan-890
+
+# Security-sensitive areas: builds, tenant isolation, auth, secrets, installer.
+/packages/go-common/                @zeeshan-890
+/services/gateway/                  @zeeshan-890
+/services/identity/                 @zeeshan-890
+/services/secret/                   @zeeshan-890
+/services/runtime/                  @zeeshan-890
+/services/worker/                   @zeeshan-890
+/install.sh                         @zeeshan-890
+/.github/                           @zeeshan-890

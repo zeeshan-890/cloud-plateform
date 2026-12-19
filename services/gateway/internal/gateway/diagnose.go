@@ -45,20 +45,6 @@ type joinReport struct {
 	Status      string        `json:"status"` // ok | warn | error
 }
 
-func providerLabel(p string) string {
-	switch p {
-	case "oracle":
-		return "Oracle Cloud"
-	case "aws":
-		return "AWS"
-	case "gcp":
-		return "Google Cloud"
-	case "azure":
-		return "Azure"
-	}
-	return "your cloud provider"
-}
-
 // cloudFix tells the person where to open a port, naming the provider's own firewall.
 func cloudFix(provider string, peer string, ports []int, from string) string {
 	pl := portList(ports)
