@@ -6,7 +6,7 @@ Before asking, check the [installation guide](docs/INSTALLATION.md), [operations
 
 | You have | Where to go |
 |---|---|
-| A question or an install problem | [Open an issue](https://github.com/zeeshan-890/cloud-plateform/issues/new/choose) using the bug report form |
+| A question or help with an install | [Discussions](https://github.com/zeeshan-890/cloud-plateform/discussions) |
 | A reproducible bug | The bug report form |
 | An idea | The feature request form |
 | A security vulnerability | [Private vulnerability reporting](SECURITY.md), never a public issue |

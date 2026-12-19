@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/zeeshan-890/cloud-plateform/discussions
+    about: Use Discussions for questions and install help.
   - name: Report a security issue privately
     url: https://github.com/zeeshan-890/cloud-plateform/security/advisories/new
     about: Use private vulnerability reporting for security findings.
