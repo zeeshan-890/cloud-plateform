@@ -1,4 +1,4 @@
-module github.com/jp-cloud/repository
+module github.com/zeeshan-890/cloudperch/services/repository
 
 go 1.27
 
@@ -7,8 +7,8 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.9.2
-	github.com/jp-cloud/events v0.0.0
-	github.com/jp-cloud/go-common v0.0.0
+	github.com/zeeshan-890/cloudperch/packages/events v0.0.0
+	github.com/zeeshan-890/cloudperch/packages/go-common v0.0.0
 	github.com/redis/go-redis/v9 v9.7.3
 	golang.org/x/crypto v0.31.0
 )
@@ -26,6 +26,6 @@ require (
 	golang.org/x/text v0.41.0 // indirect
 )
 
-replace github.com/jp-cloud/go-common => ../../packages/go-common
+replace github.com/zeeshan-890/cloudperch/packages/go-common => ../../packages/go-common
 
-replace github.com/jp-cloud/events => ../../packages/events
+replace github.com/zeeshan-890/cloudperch/packages/events => ../../packages/events

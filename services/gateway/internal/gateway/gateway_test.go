@@ -20,9 +20,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/revocation"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/revocation"
 )
 
 const (

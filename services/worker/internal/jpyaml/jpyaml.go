@@ -1,4 +1,4 @@
-// Package jpyaml reads the repository's jp.yaml into the few settings the worker honours
+// Package jpyaml reads the repository's perch.yaml into the few settings the worker honours
 // and a JSON snapshot that is stored on the deployment.
 package jpyaml
 
@@ -14,22 +14,22 @@ import (
 
 const maxFile = 64 << 10
 
-// Config is the validated subset of jp.yaml used while building.
+// Config is the validated subset of perch.yaml used while building.
 type Config struct {
 	Found           bool
 	Runtime         string
 	Dockerfile      string // relative path inside the repo
 	Context         string // relative directory inside the repo
 	BuildCommand    string
-	BuildEnv        map[string]string // plain, non-secret values (jp.yaml is public to repo readers)
+	BuildEnv        map[string]string // plain, non-secret values (perch.yaml is public to repo readers)
 	Port            int
 	BlockOnCritical bool
 	JSON            json.RawMessage // whole manifest as JSON (for the deployment record)
 }
 
-// Load reads jp.yaml / jp.yml from dir. A missing file is not an error.
+// Load reads perch.yaml / perch.yml (or the older jp.yaml / jp.yml) from dir. A missing file is not an error.
 func Load(dir string) (*Config, error) {
-	for _, name := range []string{"jp.yaml", "jp.yml"} {
+	for _, name := range []string{"perch.yaml", "perch.yml", "jp.yaml", "jp.yml"} {
 		p := filepath.Join(dir, name)
 		fi, err := os.Lstat(p)
 		if err != nil {
@@ -54,7 +54,7 @@ func Load(dir string) (*Config, error) {
 func Parse(raw []byte) (*Config, error) {
 	var doc map[string]any
 	if err := yaml.Unmarshal(raw, &doc); err != nil {
-		return nil, fmt.Errorf("jp.yaml: %w", err)
+		return nil, fmt.Errorf("perch.yaml: %w", err)
 	}
 	c := &Config{Found: true, BuildEnv: map[string]string{}}
 	norm := normalize(doc)

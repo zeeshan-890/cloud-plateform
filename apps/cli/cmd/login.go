@@ -9,8 +9,8 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/jp-cloud/jp/internal/api"
-	"github.com/jp-cloud/jp/internal/config"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/api"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/config"
 )
 
 var loginToken string
@@ -20,7 +20,7 @@ var loginCmd = &cobra.Command{
 	Short: "Log in to the Cloud Platform",
 	Long: `Authenticate with email/password (plus an authentication code when MFA is enabled) or a personal access token (PAT).
 
-Credentials are stored in ~/.jp/config.json (override with JP_CONFIG_DIR).
+Credentials are stored in ~/.perch/config.json (override with PERCH_CONFIG_DIR).
 
 Use --token to authenticate with a PAT or any bearer token (stored as access_token).`,
 	RunE: func(cmd *cobra.Command, args []string) error {

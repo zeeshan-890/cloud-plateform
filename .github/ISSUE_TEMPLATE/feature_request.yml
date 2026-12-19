@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a change to JP Cloud
+description: Suggest a change to CloudPerch
 labels: [enhancement]
 body:
   - type: textarea

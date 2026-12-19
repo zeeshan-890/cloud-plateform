@@ -11,6 +11,7 @@ Notable changes are recorded here. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+* Renamed the project from JP Cloud to CloudPerch. The CLI is now `perch` and the project file `perch.yaml`; existing `jp.yaml` files and CLI logins still work. Server-side `jp` identifiers are unchanged.
 * Image publishing and releases require CI to pass.
 * Updated dependencies with known advisories.
 

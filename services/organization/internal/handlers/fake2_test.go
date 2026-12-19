@@ -9,8 +9,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jp-cloud/go-common/audit"
-	"github.com/jp-cloud/organization/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/audit"
+	"github.com/zeeshan-890/cloudperch/services/organization/internal/store"
 )
 
 // ---- grants on the fake repo

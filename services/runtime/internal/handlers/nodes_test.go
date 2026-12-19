@@ -13,9 +13,9 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/go-common/secretbox"
-	"github.com/jp-cloud/runtime/internal/store"
-	"github.com/jp-cloud/runtime/internal/testutil"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/secretbox"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/testutil"
 )
 
 type memNodes struct {

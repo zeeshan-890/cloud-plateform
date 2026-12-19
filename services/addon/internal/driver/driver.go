@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jp-cloud/addon/internal/catalog"
+	"github.com/zeeshan-890/cloudperch/services/addon/internal/catalog"
 )
 
 // Health is the readiness probe sent to the runtime.

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
 )
 
 // Error is a failure reported by the add-on service.

@@ -11,7 +11,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	jwtutil "github.com/jp-cloud/go-common/jwt"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
 )
 
 func jtiKey(jti string) string  { return "jp:deny:" + jti }

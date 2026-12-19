@@ -10,15 +10,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jp-cloud/go-common/config"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/logging"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/go-common/postgres"
-	"github.com/jp-cloud/logging/internal/handlers"
-	"github.com/jp-cloud/logging/internal/retention"
-	"github.com/jp-cloud/logging/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/config"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/logging"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/postgres"
+	"github.com/zeeshan-890/cloudperch/services/logging/internal/handlers"
+	"github.com/zeeshan-890/cloudperch/services/logging/internal/retention"
+	"github.com/zeeshan-890/cloudperch/services/logging/internal/store"
 )
 
 func main() {

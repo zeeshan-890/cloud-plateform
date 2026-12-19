@@ -15,9 +15,9 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/jp-cloud/go-common/audit"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/identity/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/audit"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/services/identity/internal/store"
 )
 
 // usernameRe: lowercase letters, digits, dot, underscore, hyphen; 3-32 chars.

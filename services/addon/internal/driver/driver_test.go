@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jp-cloud/addon/internal/catalog"
+	"github.com/zeeshan-890/cloudperch/services/addon/internal/catalog"
 )
 
 func TestBuildURLEscapesSpecialCharacters(t *testing.T) {

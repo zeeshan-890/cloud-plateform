@@ -15,15 +15,15 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/events"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/internalauth"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/storage/internal/miniox"
-	"github.com/jp-cloud/storage/internal/store"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/services/storage/internal/miniox"
+	"github.com/zeeshan-890/cloudperch/services/storage/internal/store"
 )
 
 // ReservedPrefix is written only by platform services (add-on / database backups).

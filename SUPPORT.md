@@ -1,6 +1,6 @@
 # Getting help
 
-JP Cloud is maintained on a best-effort basis. There is no paid support or guaranteed response time.
+CloudPerch is maintained on a best-effort basis. There is no paid support or guaranteed response time.
 
 Before asking, check the [installation guide](docs/INSTALLATION.md), [operations and troubleshooting](docs/OPERATIONS.md), [feature status](docs/FEATURE_STATUS.md), and existing [issues](https://github.com/zeeshan-890/cloud-plateform/issues?q=is%3Aissue).
 

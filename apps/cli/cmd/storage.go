@@ -28,7 +28,7 @@ var storageBucketCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if storageProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -54,7 +54,7 @@ var storageListCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if storageProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -89,7 +89,7 @@ var storagePutCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if storageProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -117,7 +117,7 @@ var storageSignCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if storageProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -144,7 +144,7 @@ var storageRmCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if storageProjectID == "" {
 			return fmt.Errorf("--project is required")

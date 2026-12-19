@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/scheduler/internal/cron"
 	"github.com/redis/go-redis/v9"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/scheduler/internal/cron"
 )
 
 const (

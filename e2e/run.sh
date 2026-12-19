@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the JP Cloud black-box end-to-end suite against a deployed platform.
+# Run the CloudPerch black-box end-to-end suite against a deployed platform.
 #
 #   E2E_BASE_URL=http://test.example.org E2E_SSH=test-host ./run.sh            # everything
 #   ./run.sh -run 'TestAuth|TestUsers'                                        # subset (extra args go to `go test`)

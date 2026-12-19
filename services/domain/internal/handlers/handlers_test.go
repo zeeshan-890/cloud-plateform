@@ -14,13 +14,13 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/domain/internal/certclient"
-	"github.com/jp-cloud/domain/internal/dnscheck"
-	"github.com/jp-cloud/domain/internal/hostname"
-	"github.com/jp-cloud/domain/internal/store"
-	"github.com/jp-cloud/domain/internal/traefikcfg"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/domain/internal/certclient"
+	"github.com/zeeshan-890/cloudperch/services/domain/internal/dnscheck"
+	"github.com/zeeshan-890/cloudperch/services/domain/internal/hostname"
+	"github.com/zeeshan-890/cloudperch/services/domain/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/domain/internal/traefikcfg"
 )
 
 // ---------------------------------------------------------------- fakes

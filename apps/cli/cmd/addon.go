@@ -30,7 +30,7 @@ var addonCatalogCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if addonProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -61,7 +61,7 @@ var addonListCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if addonProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -97,7 +97,7 @@ var addonCreateCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if addonProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -128,7 +128,7 @@ var addonDeleteCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if addonProjectID == "" {
 			return fmt.Errorf("--project is required")

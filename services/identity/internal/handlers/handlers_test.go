@@ -15,14 +15,14 @@ import (
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/jp-cloud/go-common/internalauth"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/go-common/ratelimit"
-	"github.com/jp-cloud/go-common/revocation"
-	"github.com/jp-cloud/go-common/secretbox"
-	"github.com/jp-cloud/identity/internal/store"
-	"github.com/jp-cloud/identity/internal/totp"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/ratelimit"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/revocation"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/secretbox"
+	"github.com/zeeshan-890/cloudperch/services/identity/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/identity/internal/totp"
 )
 
 const testSecret = "0123456789abcdef0123456789abcdef0123"

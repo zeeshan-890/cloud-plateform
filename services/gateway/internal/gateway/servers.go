@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
 )
 
 // Server inventory: the servers of an installation, how to reach each one (public / private address), which

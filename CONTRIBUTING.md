@@ -1,6 +1,6 @@
-# Contributing to JP Cloud
+# Contributing to CloudPerch
 
-Thanks for helping improve JP Cloud. Bug reports, documentation fixes, tests, and code changes are welcome.
+Thanks for helping improve CloudPerch. Bug reports, documentation fixes, tests, and code changes are welcome.
 
 ## Start here
 

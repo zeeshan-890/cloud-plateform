@@ -1,6 +1,6 @@
 # Built binaries
-/jp
-/jp.exe
+/perch
+/perch.exe
 *.exe
 *.test
 *.out

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/clientip"
-	"github.com/jp-cloud/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/clientip"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
 )
 
 type ctxKey struct{}

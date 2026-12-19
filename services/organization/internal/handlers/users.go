@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/audit"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/organization/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/audit"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/organization/internal/store"
 )
 
 // Auditor persists audit events (nil-safe).

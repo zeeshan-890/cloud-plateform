@@ -20,12 +20,12 @@ import (
 
 	"github.com/alicebob/miniredis/v2"
 	"github.com/google/uuid"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/repository/internal/cd"
-	"github.com/jp-cloud/repository/internal/githubapp"
-	"github.com/jp-cloud/repository/internal/store"
 	"github.com/redis/go-redis/v9"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/cd"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/githubapp"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/store"
 )
 
 const (

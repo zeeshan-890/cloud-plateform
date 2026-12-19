@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/jp-cloud/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
 )
 
 // Grant is one user's access to one project.

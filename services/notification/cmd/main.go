@@ -8,12 +8,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jp-cloud/go-common/config"
-	"github.com/jp-cloud/go-common/internalauth"
-	"github.com/jp-cloud/go-common/logging"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/notification/internal/handlers"
-	"github.com/jp-cloud/notification/internal/mailer"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/config"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/logging"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/services/notification/internal/handlers"
+	"github.com/zeeshan-890/cloudperch/services/notification/internal/mailer"
 )
 
 func main() {

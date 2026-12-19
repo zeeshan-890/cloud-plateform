@@ -12,7 +12,7 @@ func TestStaticServingAndSPAFallback(t *testing.T) {
 	tempDir := t.TempDir()
 
 	// Write index.html
-	if err := os.WriteFile(filepath.Join(tempDir, "index.html"), []byte("<h1>JP Dashboard</h1>"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(tempDir, "index.html"), []byte("<h1>CloudPerch Dashboard</h1>"), 0644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -36,8 +36,8 @@ func TestStaticServingAndSPAFallback(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
-	if w.Code != http.StatusOK || !testingContains(w.Body.String(), "JP Dashboard") {
-		t.Errorf("expected 200 with 'JP Dashboard', got %d: %s", w.Code, w.Body.String())
+	if w.Code != http.StatusOK || !testingContains(w.Body.String(), "CloudPerch Dashboard") {
+		t.Errorf("expected 200 with 'CloudPerch Dashboard', got %d: %s", w.Code, w.Body.String())
 	}
 
 	// 2. /projects/ serves projects/index.html

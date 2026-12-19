@@ -1,6 +1,6 @@
 # go-common
 
-Shared Go libraries for jp microservices:
+Shared Go libraries for CloudPerch microservices:
 
 - `config` — env-based configuration
 - `postgres` — pgx pool + SQL file migrations

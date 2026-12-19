@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jp-cloud/identity/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/identity/internal/store"
 )
 
 // fakeRepo is an in-memory store.Repo. Each method is atomic under a mutex, mirroring the

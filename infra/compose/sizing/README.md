@@ -14,7 +14,7 @@
 Minimum supported host is 4 GB RAM / 2 vCPU (all 21 Go services + Postgres + Redis + MinIO + registry + Traefik run
 by default; limits sum to ~5 GB but real use at idle is ~1.8 GB). Memory limits are cgroup caps; tenant
 containers and `docker build` run in the host Docker daemon and are NOT covered by these limits - each tenant
-container gets its own limit from `jp.yaml` (default 512 MB / 1 CPU).
+container gets its own limit from `perch.yaml` (default 512 MB / 1 CPU).
 
 Each overlay only changes `deploy.resources.limits` (and `GOMEMLIMIT` / `REDIS_MAXMEMORY` so the Go runtime and
 Redis stay below their cgroup cap instead of being OOM-killed).

@@ -17,16 +17,16 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/events"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/internalauth"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/repository/internal/cd"
-	"github.com/jp-cloud/repository/internal/githubapp"
-	"github.com/jp-cloud/repository/internal/store"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/cd"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/githubapp"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/store"
 )
 
 const installStateTTL = 10 * time.Minute
@@ -757,7 +757,7 @@ func (h *Handler) InternalCommitStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.Description == "" {
-		req.Description = "jp deployment " + req.State
+		req.Description = "CloudPerch deployment " + req.State
 	}
 	if err := h.GitHub.CreateCommitStatus(r.Context(), inst, req.FullName, req.SHA, req.State, req.Description, req.TargetURL); err != nil {
 		h.log().Warn("commit status failed", "repo", req.FullName, "err", err)

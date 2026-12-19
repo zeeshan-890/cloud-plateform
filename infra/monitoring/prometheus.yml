@@ -1,7 +1,7 @@
 # Prometheus (monitoring profile). Only endpoints that really exist are scraped:
 #   * prometheus itself
 #   * traefik   :8082/metrics  (entrypoint `metrics`, enabled by the traefik command in docker-compose.yml)
-#   * metrics   :8016/metrics  (the JP metrics service's own Prometheus endpoint)
+#   * metrics   :8016/metrics  (the CloudPerch metrics service's own Prometheus endpoint)
 # The other Go services do not expose /metrics; their health is covered by container healthchecks.
 global:
   scrape_interval: 15s

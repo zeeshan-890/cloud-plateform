@@ -12,10 +12,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/secret/internal/crypto"
-	"github.com/jp-cloud/secret/internal/store"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/secret/internal/crypto"
+	"github.com/zeeshan-890/cloudperch/services/secret/internal/store"
 )
 
 const (

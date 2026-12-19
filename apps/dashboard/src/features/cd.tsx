@@ -148,7 +148,7 @@ export function ConnectedWebhookDialog({ repo, info, onClose }: { repo: Connecte
       onClose={onClose}
       wide
       title="Finish setup: connect the webhook"
-      description={<>Auto-deploy for <strong>{repo.full_name}</strong> needs GitHub to tell JP Cloud about pushes.</>}
+      description={<>Auto-deploy for <strong>{repo.full_name}</strong> needs GitHub to tell CloudPerch about pushes.</>}
       footer={<Button onClick={onClose}>Done</Button>}
     >
       <div className="flex flex-col gap-4">
@@ -311,7 +311,7 @@ export function RepoSettingsDialog({ repo, onClose, onSaved }: { repo: Connected
             placeholder="empty = the repository root, e.g. backend or apps/web"
             value={root}
             onChange={(e) => setRoot(e.target.value)}
-            hint="Monorepo: set the folder this project builds. Its Dockerfile and jp.yaml are read from there; two projects can use two folders of one repository."
+            hint="Monorepo: set the folder this project builds. Its Dockerfile and perch.yaml are read from there; two projects can use two folders of one repository."
           />
           {repo.auth_type !== "deploy_key" && <FolderBrowser repo={repo} onPick={setRoot} />}
         </section>
@@ -357,7 +357,7 @@ export function RepoSettingsDialog({ repo, onClose, onSaved }: { repo: Connected
             <p className="muted m-0 text-[14px]">This repository is connected through the GitHub App: pushes, pull requests and CI results already arrive through the App. Nothing to set up.</p>
           ) : (
             <>
-              <p className="muted m-0 text-[14px]">GitHub tells JP Cloud about pushes through a webhook. It is signed with a secret that is only shown once.</p>
+              <p className="muted m-0 text-[14px]">GitHub tells CloudPerch about pushes through a webhook. It is signed with a secret that is only shown once.</p>
               <div className="flex flex-wrap items-start gap-3">
                 <InstallWebhookButton repo={repo} />
                 <Button size="sm" loading={rotating} onClick={async () => {

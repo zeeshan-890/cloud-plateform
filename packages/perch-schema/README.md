@@ -1,6 +1,6 @@
-# jp-schema
+# perch-schema
 
-`jp.schema.json` describes `jp.yaml` (read from the repository root by the build worker).
+`perch.schema.json` describes `perch.yaml` (read from the repository root by the build worker).
 
 Honoured by the platform:
 
@@ -11,5 +11,5 @@ Honoured by the platform:
 | `resources.memory`, `resources.cpus` | container limits (defaults 512MB / 1 CPU, clamped by the platform) |
 | `security.block_on_critical` | fail the build when Trivy finds CRITICAL vulnerabilities (or cannot scan) |
 
-Not in jp.yaml: `previews.allow_forks` is a per-repository setting chosen when the repository is connected (a fork can never be
+Not in perch.yaml: `previews.allow_forks` is a per-repository setting chosen when the repository is connected (a fork can never be
 trusted to enable itself), and fork previews never receive secrets.

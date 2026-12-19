@@ -20,8 +20,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jp-cloud/go-common/internalauth"
-	"github.com/jp-cloud/notification/internal/mailer"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/services/notification/internal/mailer"
 )
 
 // fakeSMTP is a minimal in-process SMTP server.
@@ -169,7 +169,7 @@ func setSMTPEnv(t *testing.T, s *fakeSMTP, tlsMode string) {
 	host, port := s.addr()
 	t.Setenv("SMTP_HOST", host)
 	t.Setenv("SMTP_PORT", port)
-	t.Setenv("SMTP_FROM", "JP Cloud <noreply@example.com>")
+	t.Setenv("SMTP_FROM", "CloudPerch <noreply@example.com>")
 	t.Setenv("SMTP_TLS", tlsMode)
 }
 

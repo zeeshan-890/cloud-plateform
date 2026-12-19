@@ -188,9 +188,9 @@ func InviteMessage(to, dashboardURL, token, orgName, role, inviter string) Messa
 	if inviter != "" {
 		who = inviter + " invited you"
 	}
-	subject := "You're invited to join " + orgName + " on JP Cloud"
-	text := fmt.Sprintf("%s to join %s on JP Cloud as %s.\n\nAccept the invitation:\n%s\n\nThis link is personal and expires in 7 days. If you did not expect this, ignore this e-mail.\n", who, orgName, role, link)
-	h := fmt.Sprintf(`<!doctype html><html><body style="font-family:sans-serif"><p>%s to join <strong>%s</strong> on JP Cloud as <strong>%s</strong>.</p><p><a href="%s">Accept the invitation</a></p><p style="color:#666;font-size:12px">This link is personal and expires in 7 days. If you did not expect this, ignore this e-mail.<br>%s</p></body></html>`,
+	subject := "You're invited to join " + orgName + " on CloudPerch"
+	text := fmt.Sprintf("%s to join %s on CloudPerch as %s.\n\nAccept the invitation:\n%s\n\nThis link is personal and expires in 7 days. If you did not expect this, ignore this e-mail.\n", who, orgName, role, link)
+	h := fmt.Sprintf(`<!doctype html><html><body style="font-family:sans-serif"><p>%s to join <strong>%s</strong> on CloudPerch as <strong>%s</strong>.</p><p><a href="%s">Accept the invitation</a></p><p style="color:#666;font-size:12px">This link is personal and expires in 7 days. If you did not expect this, ignore this e-mail.<br>%s</p></body></html>`,
 		html.EscapeString(who), html.EscapeString(orgName), html.EscapeString(role), html.EscapeString(link), html.EscapeString(link))
 	return Message{To: to, Subject: subject, Text: text, HTML: h}
 }

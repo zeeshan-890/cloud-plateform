@@ -25,7 +25,7 @@ var aiCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		prompt := strings.Join(args, " ")
 		if aiProjectID != "" {

@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// Config holds shared environment configuration for jp services.
+// Config holds shared environment configuration for CloudPerch services.
 type Config struct {
 	Env                 string
 	LogLevel            string

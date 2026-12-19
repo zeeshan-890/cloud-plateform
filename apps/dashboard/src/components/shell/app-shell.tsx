@@ -272,7 +272,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="rack-frame" data-collapsed={collapsed ? "true" : undefined}>
       <aside className="rack-side" aria-label="Sidebar">
-        <Link href="/" className="px-2 py-1 no-underline" aria-label="JP Cloud overview" style={{ color: "var(--ink)" }}>
+        <Link href="/" className="px-2 py-1 no-underline" aria-label="CloudPerch overview" style={{ color: "var(--ink)" }}>
           <Wordmark />
         </Link>
         <div className="scroll-thin -mx-1 flex-1 overflow-y-auto px-1">

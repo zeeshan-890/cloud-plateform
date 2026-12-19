@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# JP Cloud - uninstaller.
+# CloudPerch - uninstaller.
 #
 #   ./uninstall.sh                 stop + remove platform containers, tenant containers/networks. KEEPS all data volumes and .env
 #   ./uninstall.sh --purge-data    also delete volumes (database, MinIO, registry, certificates, tenant add-on data) and .env

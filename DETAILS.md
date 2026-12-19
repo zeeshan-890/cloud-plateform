@@ -4,7 +4,7 @@ Pointers to the maintained documentation. Start with [the contributor guide](CON
 
 | Topic | Where |
 |---|---|
-| JP Cloud features and limitations | [README.md](README.md) |
+| CloudPerch features and limitations | [README.md](README.md) |
 | Access and permissions | [docs/ACCESS_CONTROL.md](docs/ACCESS_CONTROL.md) |
 | Project deployments and webhooks | [docs/CONTINUOUS_DEPLOYMENT.md](docs/CONTINUOUS_DEPLOYMENT.md) |
 | Placement on additional servers | [docs/MULTI_SERVER.md](docs/MULTI_SERVER.md) |
@@ -21,5 +21,5 @@ Pointers to the maintained documentation. Start with [the contributor guide](CON
 | Local development, adding services/migrations/add-ons | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) |
 | Releases, images, SBOM, signing | [docs/RELEASE.md](docs/RELEASE.md) |
 | Evidence-based feature matrix | [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md) |
-| API schema | [packages/openapi/openapi.yaml](packages/openapi/openapi.yaml), `jp.yaml` schema in [packages/jp-schema](packages/jp-schema) |
+| API schema | [packages/openapi/openapi.yaml](packages/openapi/openapi.yaml), `perch.yaml` schema in [packages/perch-schema](packages/perch-schema) |
 | Per-service notes | `services/<name>/README.md` |

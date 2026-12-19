@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
 )
 
 // Route is one public API route: "METHOD /path" (relative to /api/v1) served by an upstream.

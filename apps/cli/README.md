@@ -1,32 +1,29 @@
-# jp CLI
+# perch CLI
 
 Command-line interface for the Cloud Platform.
 
 ## Install
 
-From this directory:
+Build from source:
 
 ```bash
-# Install into $(go env GOPATH)/bin
-go install github.com/jp-cloud/jp@latest   # once published
-go install .
-
-# Or build a local binary named jp
-go build -o jp .
+git clone https://github.com/zeeshan-890/cloud-plateform
+cd cloud-plateform/apps/cli
+go build -o perch .
 ```
 
 On Windows (PowerShell):
 
 ```powershell
 cd apps/cli
-go build -o jp.exe .
+go build -o perch.exe .
 ```
 
-Ensure `$(go env GOPATH)/bin` is on your `PATH` if using `go install`.
+Ensure `$(go env GOPATH)/bin` is on your `PATH` if you copy the binary there.
 
 ## Configuration
 
-Config is stored at `~/.jp/config.json` (override directory with `JP_CONFIG_DIR`).
+Config is stored at `~/.perch/config.json` (override directory with `PERCH_CONFIG_DIR`).
 
 Fields:
 
@@ -35,27 +32,27 @@ Fields:
 | `access_token` | Bearer access token |
 | `refresh_token` | Refresh token |
 | `api_url` | API base URL (default `http://localhost:8000/api/v1`) |
-| `current_org_id` | Active organization for `jp projects` |
+| `current_org_id` | Active organization for `perch projects` |
 
 ```bash
-jp config set api-url http://localhost:8000/api/v1
-jp config get
+perch config set api-url http://localhost:8000/api/v1
+perch config get
 ```
 
 ## Working commands
 
 | Command | Description |
 |---------|-------------|
-| `jp login` | Interactive email/password login |
-| `jp login --token <pat>` | Login with a personal access token |
-| `jp logout` | Clear credentials (best-effort server logout) |
-| `jp whoami` | Show current user |
-| `jp orgs` | List organizations |
-| `jp org use <slug\|id>` | Set current organization |
-| `jp projects` | List projects in current org |
-| `jp init [name]` | Scaffold `jp.yaml` in cwd |
-| `jp config set api-url <url>` | Set API base URL |
-| `jp config get` | Show config (tokens masked) |
+| `perch login` | Interactive email/password login |
+| `perch login --token <pat>` | Login with a personal access token |
+| `perch logout` | Clear credentials (best-effort server logout) |
+| `perch whoami` | Show current user |
+| `perch orgs` | List organizations |
+| `perch org use <slug\|id>` | Set current organization |
+| `perch projects` | List projects in current org |
+| `perch init [name]` | Scaffold `perch.yaml` in cwd |
+| `perch config set api-url <url>` | Set API base URL |
+| `perch config get` | Show config (tokens masked) |
 
 ## Stubs (future phases)
 
@@ -66,12 +63,12 @@ These print a clear “requires Phase N” message and exit successfully:
 ## Examples
 
 ```bash
-jp config set api-url http://localhost:8000/api/v1
-jp login
-jp orgs
-jp org use acme
-jp projects
-jp init my-app
+perch config set api-url http://localhost:8000/api/v1
+perch login
+perch orgs
+perch org use acme
+perch projects
+perch init my-app
 ```
 
 ## Development
@@ -79,6 +76,6 @@ jp init my-app
 ```bash
 cd apps/cli
 go mod tidy
-go build -o jp .
-./jp --help
+go build -o perch .
+./perch --help
 ```

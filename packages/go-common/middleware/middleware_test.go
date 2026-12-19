@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	jwtutil "github.com/jp-cloud/go-common/jwt"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
 )
 
 func ok(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) }

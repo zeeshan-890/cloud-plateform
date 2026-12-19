@@ -10,14 +10,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/internalauth"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/runtime/internal/dockerx"
-	"github.com/jp-cloud/runtime/internal/manager"
-	"github.com/jp-cloud/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/manager"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
 )
 
 // Store is the persistence the handlers use (implemented by *store.Store).

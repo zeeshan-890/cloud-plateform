@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jp-cloud/worker/internal/testutil"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/testutil"
 )
 
 func git(t *testing.T, dir string, args ...string) string {

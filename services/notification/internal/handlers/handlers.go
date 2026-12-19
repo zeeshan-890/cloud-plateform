@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/internalauth"
-	"github.com/jp-cloud/notification/internal/mailer"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/services/notification/internal/mailer"
 )
 
 // Record is the outcome of one delivery (kept in a bounded ring for operators).

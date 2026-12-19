@@ -11,11 +11,11 @@ import (
 
 	"github.com/alicebob/miniredis/v2"
 	"github.com/google/uuid"
-	"github.com/jp-cloud/build/internal/store"
-	"github.com/jp-cloud/events"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/build/internal/store"
 )
 
 const (

@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/jp-cloud/logging/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/logging/internal/store"
 )
 
 // Run sweeps every interval until ctx is cancelled. Deletes happen in bounded batches.

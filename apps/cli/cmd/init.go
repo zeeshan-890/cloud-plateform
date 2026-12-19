@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const jpYAMLTemplateNode = `# jp.yaml - Cloud Platform app manifest
+const jpYAMLTemplateNode = `# perch.yaml - Cloud Platform app manifest
 name: %s
 runtime: nodejs
 
@@ -47,7 +47,7 @@ var (
 
 var initCmd = &cobra.Command{
 	Use:   "init [name]",
-	Short: "Scaffold a jp.yaml (and optional starter app) in the current directory",
+	Short: "Scaffold a perch.yaml (and optional starter app) in the current directory",
 	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cwd, err := os.Getwd()
@@ -82,20 +82,20 @@ var initCmd = &cobra.Command{
 }
 
 func initNode(cwd, name string) error {
-	path := filepath.Join(cwd, "jp.yaml")
+	path := filepath.Join(cwd, "perch.yaml")
 	if _, err := os.Stat(path); err == nil && !initForce {
 		return fmt.Errorf("%s already exists (use --force to overwrite)", path)
 	}
 	content := fmt.Sprintf(jpYAMLTemplateNode, name)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		return fmt.Errorf("write jp.yaml: %w", err)
+		return fmt.Errorf("write perch.yaml: %w", err)
 	}
 	fmt.Printf("Created %s (runtime=nodejs)\n", path)
 	return nil
 }
 
 func initGo(cwd, name string) error {
-	entries := []string{"main.go", "go.mod", "jp.yaml", "README.md"}
+	entries := []string{"main.go", "go.mod", "perch.yaml", "README.md"}
 	for _, f := range entries {
 		dest := filepath.Join(cwd, f)
 		if _, err := os.Stat(dest); err == nil && !initForce {
@@ -122,7 +122,7 @@ func initGo(cwd, name string) error {
 		if rel == "go.mod.tmpl" {
 			rel = "go.mod"
 		}
-		if rel == "jp.yaml" {
+		if rel == "perch.yaml" {
 			content = strings.ReplaceAll(content, "{{NAME}}", name)
 		}
 		dest := filepath.Join(cwd, filepath.FromSlash(rel))

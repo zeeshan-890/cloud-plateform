@@ -3,7 +3,7 @@ package gateway
 // joinScriptTemplate is served to the server that is being added. __BASE__ and __TOKEN__ are replaced per request.
 // It must stay free of backticks (Go raw string) and only use tools present on a minimal Linux server.
 const joinScriptTemplate = `#!/usr/bin/env bash
-# JP Cloud: join this server to the cluster. Safe to run again at any time.
+# CloudPerch: join this server to the cluster. Safe to run again at any time.
 # What it does: reads this server's network facts, opens the planned ports in THIS server's own firewall (private
 # ports only for your private network), tests every peer port over the private and the public network, and reports
 # the result to your control panel. It installs nothing and runs no background process.
@@ -20,7 +20,7 @@ if [ "$(id -u)" -ne 0 ]; then
   if command -v sudo >/dev/null 2>&1; then SUDO="sudo"; else say "[WARN] not root and sudo is missing: firewall changes will be skipped."; JP_JOIN_NO_FIREWALL=1; fi
 fi
 
-say "JP Cloud: joining this server..."
+say "CloudPerch: joining this server..."
 PLAN=$(curl -fsS --max-time 20 "$API/plan") || die "Cannot reach the control panel at $BASE, or this join command expired (they last 1 hour). Check that this server can make outbound connections to it, then create a new command in the panel."
 NAME=$(printf '%s\n' "$PLAN" | sed -n 's/^name=//p' | head -1)
 [ -n "$NAME" ] || die "The control panel returned an invalid plan."
@@ -112,7 +112,7 @@ if [ "$IS_NODE" = "1" ]; then
   UNIT=$(mktemp)
   cat > "$UNIT" <<'EOF_UNIT'
 [Unit]
-Description=JP Cloud node agent
+Description=CloudPerch node agent
 After=network-online.target docker.service
 Wants=network-online.target
 Requires=docker.service

@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/runtime/internal/dockerx"
-	"github.com/jp-cloud/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
 )
 
 // Repo is the persistence the manager needs (implemented by *store.Store, faked in tests).

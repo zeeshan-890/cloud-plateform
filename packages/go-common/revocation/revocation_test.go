@@ -8,7 +8,7 @@ import (
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
 
-	jwtutil "github.com/jp-cloud/go-common/jwt"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
 )
 
 func TestRevocation(t *testing.T) {

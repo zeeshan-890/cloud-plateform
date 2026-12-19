@@ -1,4 +1,4 @@
-// Package agent implements the JP node agent: an authenticated, hardened
+// Package agent implements the CloudPerch node agent: an authenticated, hardened
 // reverse proxy to the local Docker daemon plus a registry port forwarder.
 package agent
 

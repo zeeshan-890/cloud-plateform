@@ -1,6 +1,6 @@
 # project service
 
-Projects, `jp.yaml` desired state, drift detection and project deletion. Port 8003.
+Projects, `perch.yaml` desired state, drift detection and project deletion. Port 8003.
 
 * `POST|GET /orgs/{o}/projects`, `GET|PATCH|DELETE /orgs/{o}/projects/{p}`, `PUT|POST|GET .../config`, `GET|POST .../config/drift`.
 * On create it registers the system hostname with the domain service; on delete it orchestrates cleanup in runtime, domain, secret, addon,

@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/runtime/internal/manager"
-	"github.com/jp-cloud/runtime/internal/testutil"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/manager"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/testutil"
 )
 
 const (

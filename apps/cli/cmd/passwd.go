@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/jp-cloud/jp/internal/config"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/config"
 )
 
 var passwdCmd = &cobra.Command{
@@ -38,7 +38,7 @@ var passwdCmd = &cobra.Command{
 		if err := config.Save(cfg); err != nil {
 			return err
 		}
-		fmt.Println("Password changed. All sessions were signed out; run `jp login`.")
+		fmt.Println("Password changed. All sessions were signed out; run `perch login`.")
 		return nil
 	},
 }

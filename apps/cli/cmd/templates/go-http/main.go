@@ -21,8 +21,8 @@ func main() {
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{
-			"service": "jp-go-http",
-			"message": "hello from jp one-click Go starter",
+			"service": "perch-go-http",
+			"message": "hello from CloudPerch one-click Go starter",
 		})
 	})
 

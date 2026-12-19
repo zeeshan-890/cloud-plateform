@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
 )
 
 // MemRepo is an in-memory implementation of the runtime repository.

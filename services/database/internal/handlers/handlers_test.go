@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/database/internal/addonclient"
-	"github.com/jp-cloud/database/internal/store"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/services/database/internal/addonclient"
+	"github.com/zeeshan-890/cloudperch/services/database/internal/store"
 )
 
 const org, prj = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"

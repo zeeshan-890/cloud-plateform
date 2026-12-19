@@ -6,14 +6,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/jp-cloud/jp/internal/api"
-	"github.com/jp-cloud/jp/internal/config"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/api"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/config"
 )
 
 var rootCmd = &cobra.Command{
-	Use:           "jp",
-	Short:         "jp - Cloud Platform CLI",
-	Long:          "jp is the command-line interface for the Cloud Platform.",
+	Use:           "perch",
+	Short:         "perch - CloudPerch CLI",
+	Long:          "perch is the command-line interface for CloudPerch.",
 	SilenceUsage:  true,
 	SilenceErrors: true,
 }
@@ -53,7 +53,7 @@ func newClient() (*api.Client, *config.Config, error) {
 
 func requireLogin(cfg *config.Config) error {
 	if cfg.AccessToken == "" {
-		return fmt.Errorf("not logged in; run `jp login`")
+		return fmt.Errorf("not logged in; run `perch login`")
 	}
 	return nil
 }

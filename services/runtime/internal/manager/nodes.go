@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/go-common/secretbox"
-	"github.com/jp-cloud/runtime/internal/dockerx"
-	"github.com/jp-cloud/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/secretbox"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
 )
 
 // NodeRepo is the node and placement persistence the manager needs (implemented by *store.Store).

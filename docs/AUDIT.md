@@ -29,6 +29,6 @@ This is a review of the repository and its contributor, build, deployment, and s
 - Run GitHub Actions on a pull request; local Windows checks cannot run the Linux Docker image matrix.
 - Run the black-box and UI end-to-end suites against a disposable deployment before treating installation, rollback, isolation, and multi-server behavior as validated.
 - Review the vulnerability scanner result in CI. The local Windows source scan fails while parsing Go 1.27 standard-library syntax, so CI scans compiled production binaries with Go 1.27.5 instead.
-- Naming and logo decisions are pending maintainer approval. Keep the current package paths and published references until that decision is made.
+- The project was later renamed to CloudPerch. The logo is unchanged.
 
 See [feature status](FEATURE_STATUS.md) for the evidence behind individual product claims and [testing](TESTING.md) for the commands.

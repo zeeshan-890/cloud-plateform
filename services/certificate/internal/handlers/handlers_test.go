@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/certificate/internal/prober"
-	"github.com/jp-cloud/certificate/internal/store"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/services/certificate/internal/prober"
+	"github.com/zeeshan-890/cloudperch/services/certificate/internal/store"
 )
 
 type memStore struct {

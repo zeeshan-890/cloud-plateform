@@ -11,7 +11,7 @@ import (
 var projectsCmd = &cobra.Command{
 	Use:   "projects",
 	Short: "List projects in the current organization",
-	Long:  "Lists projects for the organization selected via `jp org use <slug|id>`.",
+	Long:  "Lists projects for the organization selected via `perch org use <slug|id>`.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, cfg, err := newClient()
 		if err != nil {
@@ -21,7 +21,7 @@ var projectsCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 
 		projects, err := client.ListProjects(cfg.CurrentOrgID)

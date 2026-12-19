@@ -20,13 +20,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/events"
-	"github.com/jp-cloud/worker/internal/builder"
-	"github.com/jp-cloud/worker/internal/dockerfile"
-	"github.com/jp-cloud/worker/internal/gitx"
-	"github.com/jp-cloud/worker/internal/jpyaml"
-	"github.com/jp-cloud/worker/internal/redact"
-	"github.com/jp-cloud/worker/internal/scan"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/builder"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/dockerfile"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/gitx"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/jpyaml"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/redact"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/scan"
 )
 
 // Outcome tells the consumer what to do with the stream message.
@@ -329,7 +329,7 @@ func (w *Worker) run(ctx context.Context, j Job, out *sink) (*result, error) {
 	}
 	logf("checked out %s", cres.SHA)
 
-	// Monorepo: everything below (jp.yaml, Dockerfile detection, build context, relative paths) is relative to
+	// Monorepo: everything below (perch.yaml, Dockerfile detection, build context, relative paths) is relative to
 	// the project's root directory, so two projects of one repository build two different folders.
 	appDir := dir
 	if ci.RootDir != "" {
@@ -439,7 +439,7 @@ func firstNonEmpty(v ...string) string {
 	return ""
 }
 
-// prepareDockerfile honours jp.yaml (build.dockerfile), then a Dockerfile in the build
+// prepareDockerfile honours perch.yaml (build.dockerfile), then a Dockerfile in the build
 // context, and only then generates one.
 func (w *Worker) prepareDockerfile(root, ctxDir string, cfg *jpyaml.Config, logf func(string, ...any)) (path, framework string, err error) {
 	framework = "docker"
@@ -451,7 +451,7 @@ func (w *Worker) prepareDockerfile(root, ctxDir string, cfg *jpyaml.Config, logf
 		if fi, err := os.Stat(p); err != nil || !fi.Mode().IsRegular() {
 			return "", "", fail("build.dockerfile %q not found", cfg.Dockerfile)
 		}
-		logf("using Dockerfile %s (jp.yaml)", cfg.Dockerfile)
+		logf("using Dockerfile %s (perch.yaml)", cfg.Dockerfile)
 		return p, framework, nil
 	}
 	if fi, err := os.Stat(filepath.Join(ctxDir, "Dockerfile")); err == nil && fi.Mode().IsRegular() {

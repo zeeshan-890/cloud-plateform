@@ -1,11 +1,11 @@
-module github.com/jp-cloud/runtime
+module github.com/zeeshan-890/cloudperch/services/runtime
 
 go 1.27
 
 require (
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.9.2
-	github.com/jp-cloud/go-common v0.0.0
+	github.com/zeeshan-890/cloudperch/packages/go-common v0.0.0
 )
 
 require (
@@ -17,4 +17,4 @@ require (
 	golang.org/x/text v0.41.0 // indirect
 )
 
-replace github.com/jp-cloud/go-common => ../../packages/go-common
+replace github.com/zeeshan-890/cloudperch/packages/go-common => ../../packages/go-common

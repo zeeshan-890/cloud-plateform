@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/storage/internal/miniox"
-	"github.com/jp-cloud/storage/internal/store"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/services/storage/internal/miniox"
+	"github.com/zeeshan-890/cloudperch/services/storage/internal/store"
 )
 
 const org, prj = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"

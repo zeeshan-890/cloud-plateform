@@ -1,6 +1,6 @@
 # Continuous deployment and monorepos
 
-JP Cloud deploys a project when its repository changes. Each connection (one project <-> one repository) has its own
+CloudPerch deploys a project when its repository changes. Each connection (one project <-> one repository) has its own
 **deployment settings** (*Project -> Repository -> Deployment settings*), modelled on what people know from GitHub Actions
 workflows. Several projects can connect the **same repository**, each building its own folder.
 
@@ -8,7 +8,7 @@ workflows. Several projects can connect the **same repository**, each building i
 
 | Setting | Meaning | Default |
 |---|---|---|
-| **Root directory** | The folder of the repository this project builds (`backend`, `apps/web`, ...). Its `Dockerfile` / `jp.yaml` are read from there, the build context is that folder, and the paths in `jp.yaml` are relative to it. | repository root |
+| **Root directory** | The folder of the repository this project builds (`backend`, `apps/web`, ...). Its `Dockerfile` / `perch.yaml` are read from there, the build context is that folder, and the paths in `perch.yaml` are relative to it. | repository root |
 | **Auto-deploy** | A push to the production branch deploys to production. Off = pushes never deploy by themselves (manual deploys still work). | on |
 | **Production branch** | Which branch is production. | the repository's default branch |
 | **Wait for CI** | Hold the deployment until the repository's GitHub Actions run for that commit succeeded (see below). | off |
@@ -37,10 +37,10 @@ repo/
    changes both deploys both; a push that changes neither (say `README.md`) deploys nothing. The webhook response lists, per project,
    why a deployment was skipped.
 4. Shared code outside the folder: add it to **Also watch these paths** (`packages/shared/**`) so changing it redeploys the project.
-   If the build itself needs files outside the folder, keep the root directory empty and point `jp.yaml` at the Dockerfile instead
+   If the build itself needs files outside the folder, keep the root directory empty and point `perch.yaml` at the Dockerfile instead
    (`build.dockerfile: backend/Dockerfile`, `build.context: .`).
 
-How the folder is built: after the clone the worker enters the root directory. `jp.yaml` is read from **there** (a `jp.yaml` at the
+How the folder is built: after the clone the worker enters the root directory. `perch.yaml` is read from **there** (a `perch.yaml` at the
 repository root does not leak into sub-projects), `build.dockerfile` / `build.context` are relative to it and cannot leave it, and a
 Dockerfile is detected or generated inside it. A root directory that does not exist in the commit fails the deployment with a clear
 message naming it; nothing is built.
@@ -67,11 +67,11 @@ Push again or deploy manually after reviewing the current settings and checks.
 
 ## Webhooks
 
-Pushes reach JP Cloud through a signed webhook (`X-Hub-Signature-256`, replay-protected).
+Pushes reach CloudPerch through a signed webhook (`X-Hub-Signature-256`, replay-protected).
 
 * **GitHub App connection**: events arrive through the App. Nothing to do.
 * **Token connection**: press *Create the webhook on GitHub for me*. The token needs admin access to the repository (classic scope
-  `admin:repo_hook`, or fine-grained *Webhooks: read and write*). The hook is created (or updated) with the events JP Cloud needs:
+  `admin:repo_hook`, or fine-grained *Webhooks: read and write*). The hook is created (or updated) with the events CloudPerch needs:
   `push`, `pull_request`, `check_suite`, `workflow_run`.
 * **Public URL / deploy key connection**: add the webhook by hand with the URL and secret shown right after connecting. The secret
   cannot be shown again; *Show the webhook URL and a new secret* issues a new one (the old one stops working).
@@ -95,7 +95,7 @@ each get their own GitHub hook and one project's secret never verifies the other
 * `services/repository/internal/handlers/cd_test.go`: a two-project monorepo receiving the same pushes, watch/ignore paths, auto-deploy,
   custom production branch, preview switches, wait-for-CI (success, failure, other apps, repeats, `workflow_run`), settings API
   validation and RBAC, secret rotation, per-connection hooks, hook creation/update through a fake GitHub, the folder browser.
-* `services/worker/internal/worker`: real git repositories: backend / frontend / nested folders, `jp.yaml` scoping, missing and hostile root directories.
+* `services/worker/internal/worker`: real git repositories: backend / frontend / nested folders, `perch.yaml` scoping, missing and hostile root directories.
 * `apps/dashboard/e2e-ui/cd.spec.ts`: against the real stack: connect with a folder, the one-time secret, skipped and rejected
   deliveries, the settings dialog, folder browsing, secret rotation, and a real push into a folder that does not exist ending in a failed
   deployment with the clear message.
@@ -105,4 +105,4 @@ each get their own GitHub hook and one project's secret never verifies the other
 * GitLab / Bitbucket (GitHub only).
 * Deploying on tags / releases; a manual-approval gate.
 * Path filters for pull-request previews.
-* Running your own CI: JP Cloud waits for GitHub Actions, it does not run pipelines itself.
+* Running your own CI: CloudPerch waits for GitHub Actions, it does not run pipelines itself.

@@ -22,7 +22,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/jp-cloud/domain/internal/hostname"
+	"github.com/zeeshan-890/cloudperch/services/domain/internal/hostname"
 )
 
 // Route is one hostname -> service mapping.

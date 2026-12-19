@@ -33,7 +33,7 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "JP Cloud Console", template: "%s - JP Cloud" },
+  title: { default: "CloudPerch Console", template: "%s - CloudPerch" },
   description: "Self-hosted cloud platform control room.",
   icons: { icon: "/icon.svg" },
 };

@@ -1799,7 +1799,7 @@ paths:
   /orgs/{orgId}/projects/{projectId}/config:
     get:
       tags: [Config]
-      summary: Get last-applied jp.yaml config
+      summary: Get last-applied perch.yaml config
       security: [{ bearerAuth: [] }]
       parameters:
         - $ref: "#/components/parameters/orgId"
@@ -1809,7 +1809,7 @@ paths:
           description: OK
     put:
       tags: [Config]
-      summary: Apply jp.yaml desired state (validated)
+      summary: Apply perch.yaml desired state (validated)
       security: [{ bearerAuth: [] }]
       parameters:
         - $ref: "#/components/parameters/orgId"
@@ -1829,7 +1829,7 @@ paths:
           description: Applied
     post:
       tags: [Config]
-      summary: Apply jp.yaml desired state (alias)
+      summary: Apply perch.yaml desired state (alias)
       security: [{ bearerAuth: [] }]
       parameters:
         - $ref: "#/components/parameters/orgId"

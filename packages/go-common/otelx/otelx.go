@@ -6,7 +6,7 @@ import (
 	"os"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
 )
 
 // Config describes optional OTLP export (Tempo under monitoring profile).

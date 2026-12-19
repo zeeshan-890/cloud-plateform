@@ -1,12 +1,13 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 
-	"github.com/jp-cloud/go-common/jpconfig"
 	"github.com/spf13/cobra"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/jpconfig"
 	"gopkg.in/yaml.v3"
 )
 
@@ -14,7 +15,7 @@ var applyProjectID string
 
 var applyCmd = &cobra.Command{
 	Use:   "apply",
-	Short: "Validate and apply local jp.yaml desired state to a project",
+	Short: "Validate and apply local perch.yaml desired state to a project",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, cfg, err := newClient()
 		if err != nil {
@@ -24,7 +25,7 @@ var applyCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if applyProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -34,7 +35,7 @@ var applyCmd = &cobra.Command{
 			return err
 		}
 		if err := jpconfig.Validate(m); err != nil {
-			return fmt.Errorf("jp.yaml validation failed: %w", err)
+			return fmt.Errorf("perch.yaml validation failed: %w", err)
 		}
 		out, err := client.ApplyProjectConfig(cfg.CurrentOrgID, applyProjectID, map[string]any{
 			"raw":      raw,
@@ -44,7 +45,7 @@ var applyCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		fmt.Println("Applied jp.yaml desired state.")
+		fmt.Println("Applied perch.yaml desired state.")
 		if h, ok := out["hash"].(string); ok {
 			fmt.Printf("  hash:     %s\n", h)
 		}
@@ -59,7 +60,7 @@ var driftHash string
 
 var driftCmd = &cobra.Command{
 	Use:   "drift",
-	Short: "Compare local jp.yaml (or a given hash) with the config applied to a project",
+	Short: "Compare local perch.yaml (or a given hash) with the config applied to a project",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, cfg, err := newClient()
 		if err != nil {
@@ -83,7 +84,7 @@ var driftCmd = &cobra.Command{
 				return lerr
 			}
 			if verr := jpconfig.Validate(m); verr != nil {
-				return fmt.Errorf("jp.yaml validation failed: %w", verr)
+				return fmt.Errorf("perch.yaml validation failed: %w", verr)
 			}
 			out, err = client.ConfigDrift(cfg.CurrentOrgID, applyProjectID, m.ToMap())
 		}
@@ -105,14 +106,19 @@ func loadLocalJPYAML() (*jpconfig.Manifest, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	path := filepath.Join(cwd, "jp.yaml")
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(filepath.Join(cwd, "perch.yaml"))
+	for _, legacy := range []string{"perch.yml", "jp.yaml", "jp.yml"} {
+		if !errors.Is(err, os.ErrNotExist) {
+			break
+		}
+		b, err = os.ReadFile(filepath.Join(cwd, legacy))
+	}
 	if err != nil {
 		return nil, "", err
 	}
 	var m jpconfig.Manifest
 	if err := yaml.Unmarshal(b, &m); err != nil {
-		return nil, "", fmt.Errorf("parse jp.yaml: %w", err)
+		return nil, "", fmt.Errorf("parse perch.yaml: %w", err)
 	}
 	return &m, string(b), nil
 }
@@ -120,6 +126,6 @@ func loadLocalJPYAML() (*jpconfig.Manifest, string, error) {
 func init() {
 	applyCmd.Flags().StringVar(&applyProjectID, "project", "", "Project ID")
 	driftCmd.Flags().StringVar(&applyProjectID, "project", "", "Project ID")
-	driftCmd.Flags().StringVar(&driftHash, "hash", "", "Compare against this sha256 of jp.yaml instead of the local file")
+	driftCmd.Flags().StringVar(&driftHash, "hash", "", "Compare against this sha256 of perch.yaml instead of the local file")
 	rootCmd.AddCommand(applyCmd, driftCmd)
 }

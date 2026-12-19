@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jp-cloud/ai/internal/crypt"
-	"github.com/jp-cloud/ai/internal/llm"
-	"github.com/jp-cloud/ai/internal/store"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/ai/internal/crypt"
+	"github.com/zeeshan-890/cloudperch/services/ai/internal/llm"
+	"github.com/zeeshan-890/cloudperch/services/ai/internal/store"
 )
 
 const org, prj = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"

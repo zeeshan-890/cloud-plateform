@@ -29,7 +29,7 @@ var domainsListCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if domainsProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -64,7 +64,7 @@ var domainsAddCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if domainsProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -75,7 +75,7 @@ var domainsAddCmd = &cobra.Command{
 		}
 		fmt.Printf("Domain added: %s (%s)\n", d.Hostname, d.ID)
 		fmt.Printf("  status: %s\n", d.Status)
-		fmt.Println("Verify with: jp domains verify", d.ID, "--project", domainsProjectID)
+		fmt.Println("Verify with: perch domains verify", d.ID, "--project", domainsProjectID)
 		return nil
 	},
 }
@@ -93,7 +93,7 @@ var domainsVerifyCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if domainsProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -120,7 +120,7 @@ var domainsDeleteCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if domainsProjectID == "" {
 			return fmt.Errorf("--project is required")

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jp-cloud/runtime/internal/dockerx"
-	"github.com/jp-cloud/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
 )
 
 // ProbeResult is the truthful state of an instance, as observed right now.

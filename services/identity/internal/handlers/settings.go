@@ -12,11 +12,11 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/jp-cloud/go-common/audit"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/go-common/secretbox"
-	"github.com/jp-cloud/identity/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/audit"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/secretbox"
+	"github.com/zeeshan-890/cloudperch/services/identity/internal/store"
 )
 
 // settingSpec describes one editable platform setting. Only settings that another service
@@ -32,7 +32,7 @@ var settingSpecs = map[string]settingSpec{
 	"smtp_port":             {Validate: func(v string) bool { n, err := strconv.Atoi(v); return err == nil && n > 0 && n < 65536 }, Hint: "1-65535"},
 	"smtp_username":         {Validate: func(v string) bool { return len(v) <= 254 && !strings.ContainsAny(v, "\r\n") }},
 	"smtp_password":         {Secret: true, Validate: func(v string) bool { return len(v) <= 512 && !strings.ContainsAny(v, "\r\n") }},
-	"smtp_from":             {Validate: func(v string) bool { _, err := mail.ParseAddress(v); return err == nil && len(v) <= 254 }, Hint: "sender address, e.g. JP Cloud <noreply@example.com>"},
+	"smtp_from":             {Validate: func(v string) bool { _, err := mail.ParseAddress(v); return err == nil && len(v) <= 254 }, Hint: "sender address, e.g. CloudPerch <noreply@example.com>"},
 	"smtp_tls":              {Validate: func(v string) bool { return v == "starttls" || v == "tls" || v == "none" }, Hint: "starttls | tls | none"},
 	"ai_openai_api_key":     {Secret: true, Validate: func(v string) bool { return len(v) <= 512 && !strings.ContainsAny(v, " \r\n") }},
 	"ai_openrouter_api_key": {Secret: true, Validate: func(v string) bool { return len(v) <= 512 && !strings.ContainsAny(v, " \r\n") }},
@@ -196,7 +196,7 @@ func (h *Handler) InternalSettings(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"settings": out})
 }
 
-var defaultPasswords = []string{"admin", "password", "changeme", "admin123", "12345678", "password123", "jp-cloud", "jpcloud123"}
+var defaultPasswords = []string{"admin", "password", "changeme", "admin123", "12345678", "password123", "jp-cloud", "jpcloud123", "cloudperch", "cloudperch123"}
 
 // InternalSecurityStats feeds the gateway's /system/security report with real account state.
 func (h *Handler) InternalSecurityStats(w http.ResponseWriter, r *http.Request) {

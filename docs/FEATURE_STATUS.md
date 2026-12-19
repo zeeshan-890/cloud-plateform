@@ -38,13 +38,13 @@ of a passing run. See [Testing](TESTING.md) for instructions. Paths are relative
 
 | Feature | Status | Verified by | e2e |
 |---|---|---|---|
-| Projects, `jp.yaml` desired state and drift | Unit-tested | `services/project/internal/handlers/handlers_test.go`, `packages/go-common/jpconfig/jpconfig_test.go` | `TestProjectDelete_CascadesEverywhere`; UI `workspace.spec.ts` |
+| Projects, `perch.yaml` desired state and drift | Unit-tested | `services/project/internal/handlers/handlers_test.go`, `packages/go-common/jpconfig/jpconfig_test.go` | `TestProjectDelete_CascadesEverywhere`; UI `workspace.spec.ts` |
 | GitHub App client | Unit-tested | `services/repository/internal/githubapp/client_test.go` | |
 | Repository connect, webhooks (per-repo secret), encrypted tokens | Unit-tested | `services/repository/internal/handlers/handlers_test.go`, `store/store_test.go`, `secbox/secbox_test.go` | `TestGit_ConnectValidationRejectsDangerousURLs`, `TestGit_PublicRepoBuildDeployWebhook` |
 | Continuous deployment: root directory (monorepo), auto-deploy, production branch, path filters, `[skip ci]`, wait for matching CI (same branch, commit and unchanged settings), per-connection webhooks, webhook install/rotate, folder browser | Unit-tested | `services/repository/internal/cd/cd_test.go`, `handlers/cd_test.go`, `services/worker/internal/worker/worker_test.go` | `apps/dashboard/e2e-ui/cd.spec.ts` (real stack). Not built: GitLab/Bitbucket, tag deploys, approval gates. See [CONTINUOUS_DEPLOYMENT.md](CONTINUOUS_DEPLOYMENT.md) |
 | Git clone safety (allow-list, no option injection, no token in URL) | Unit-tested | `services/worker/internal/gitx/gitx_test.go` | `TestGit_PublicRepoBuildDeployWebhook` |
 | Build records / logs | Unit-tested | `services/build/internal/handlers/handlers_test.go` | |
-| Worker pipeline, Dockerfile generation, `jp.yaml` build config, log redaction | Unit-tested | `services/worker/internal/worker/worker_test.go`, `dockerfile/dockerfile_test.go`, `jpyaml/jpyaml_test.go`, `redact/redact_test.go` | `TestGit_PublicRepoBuildDeployWebhook` |
+| Worker pipeline, Dockerfile generation, `perch.yaml` build config, log redaction | Unit-tested | `services/worker/internal/worker/worker_test.go`, `dockerfile/dockerfile_test.go`, `jpyaml/jpyaml_test.go`, `redact/redact_test.go` | `TestGit_PublicRepoBuildDeployWebhook` |
 | Trivy image scan (statuses disabled / passed / failed) | Unit-tested | `services/worker/internal/scan/trivy_test.go` | |
 | Deployments, rollback, previews (real PR head / branch) | Unit-tested | `services/deployment/internal/handlers/handlers_test.go` | `TestDeploy_RollbackToPreviousImage`, `TestDeploy_StopStart` |
 | Rolling / blue-green with health gate, automatic keep-old on failure | Unit-tested | `services/runtime/internal/manager/manager_test.go`, `handlers/handlers_test.go` | `TestDeploy_RollingRedeployZeroDowntime`, `TestDeploy_FailedVersionKeepsOldServing` |

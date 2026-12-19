@@ -26,7 +26,7 @@ describe("QR encoder", () => {
   });
 
   it("round-trips an otpauth URI of realistic length", () => {
-    const uri = "otpauth://totp/JP%20Cloud:ada%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=JP+Cloud&algorithm=SHA1&digits=6&period=30";
+    const uri = "otpauth://totp/CloudPerch:ada%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=CloudPerch&algorithm=SHA1&digits=6&period=30";
     expect(decode(encodeQr(uri))).toBe(uri);
   });
 

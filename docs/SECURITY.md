@@ -1,6 +1,6 @@
 # Security model and threat model
 
-Use JP Cloud with trusted developers on dedicated hosts. Review these limits before granting deployment access.
+Use CloudPerch with trusted developers on dedicated hosts. Review these limits before granting deployment access.
 See the [security policy](../SECURITY.md) to report a vulnerability privately.
 
 ## Assets and actors
@@ -58,8 +58,8 @@ that mounts `/` - i.e. it is **root on the host**. Workers and runtime run as no
 Treat the node agent on any additional server as privileged too. Its HTTP endpoint can control Docker. Restrict it
 to the control plane on an encrypted or otherwise trusted private network.
 Residual risk: a remote-code-execution bug in `runtime` or `worker`, a leaked `INTERNAL_TOKEN`, or a malicious `Dockerfile`
-exploiting a Docker/BuildKit vulnerability gives host root. Keep Docker updated, keep the host dedicated to JP, and do not run JP
-for hostile tenants without additional isolation (gVisor/Kata/separate VMs), which JP does not provide.
+exploiting a Docker/BuildKit vulnerability gives host root. Keep Docker updated, keep the host dedicated to CloudPerch, and do not run CloudPerch
+for hostile tenants without additional isolation (gVisor/Kata/separate VMs), which CloudPerch does not provide.
 
 ## What is NOT protected
 
@@ -68,7 +68,7 @@ for hostile tenants without additional isolation (gVisor/Kata/separate VMs), whi
   services (169.254.169.254) and consume CPU/disk: builds are not egress-filtered and not covered by the compose memory limits.
 * **Resource exhaustion by tenants** beyond their per-container limits (disk in volumes/images, inode use, build cache, outbound bandwidth). Quotas for storage exist; disk quotas for images/volumes do not.
 * **Tenant egress.** Tenant containers have unrestricted outbound internet access and can reach whatever the host network
-  can reach (including cloud metadata endpoints). JP adds no egress filtering; add host firewall rules if that matters.
+  can reach (including cloud metadata endpoints). CloudPerch adds no egress filtering; add host firewall rules if that matters.
   Loopback-only services (`127.0.0.1:...`) are not reachable from container networks, but do not rely on that for secrets.
 * **Secrets in process environment.** Project secrets are injected as container environment variables: anyone with `docker inspect` rights on the host or code execution in that container sees them.
 * **`INTERNAL_TOKEN` is one shared secret** for all services; a compromised service can call every other `/internal/*` endpoint.

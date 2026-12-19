@@ -23,7 +23,7 @@ interface Row extends Deployment {
 function Checklist({ hasProject, firstId }: { hasProject: boolean; firstId?: string }) {
   const steps = [
     { n: 1, title: "Create a project", text: "A project holds one app and everything it needs.", href: "/projects/new", cta: "Create project", done: hasProject },
-    { n: 2, title: "Connect a repository", text: "Tell JP Cloud where your code lives.", href: firstId ? projectHref(firstId, "repository") : "/projects/new", cta: "Connect repository", done: false },
+    { n: 2, title: "Connect a repository", text: "Tell CloudPerch where your code lives.", href: firstId ? projectHref(firstId, "repository") : "/projects/new", cta: "Connect repository", done: false },
     { n: 3, title: "Deploy", text: "Build it and put it online.", href: firstId ? projectHref(firstId, "deployments") : "/projects/new", cta: "Deploy", done: false },
   ];
   const current = steps.findIndex((s) => !s.done);

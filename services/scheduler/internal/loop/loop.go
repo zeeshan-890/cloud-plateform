@@ -21,10 +21,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/events"
-	"github.com/jp-cloud/go-common/internalauth"
-	"github.com/jp-cloud/scheduler/internal/cron"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/services/scheduler/internal/cron"
 )
 
 // Config configures the scheduler loop.
