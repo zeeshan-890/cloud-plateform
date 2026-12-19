@@ -5,7 +5,7 @@ import (
 )
 
 func TestCreateAndVerifyManifest(t *testing.T) {
-	data := []byte("-- JP PostgreSQL Platform Database Dump --\nCREATE TABLE test ();")
+	data := []byte("-- CloudPerch PostgreSQL Platform Database Dump --\nCREATE TABLE test ();")
 	manifest, err := CreateManifest("backup-001", "v1.0.0", data, 5, "s3://backups/jp-platform-001.sql.gz")
 	if err != nil {
 		t.Fatalf("failed to create manifest: %v", err)

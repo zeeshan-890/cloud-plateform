@@ -1,6 +1,6 @@
 # Architecture
 
-JP Cloud runs 21 Go services, Postgres, Redis, Traefik, MinIO, a container registry and the dashboard on one Docker host.
+CloudPerch runs 21 Go services, Postgres, Redis, Traefik, MinIO, a container registry and the dashboard on one Docker host.
 Compose defines these services. The runtime service creates tenant resources via Docker on the control plane or
 on an [additional server](MULTI_SERVER.md) running the optional node agent.
 
@@ -20,7 +20,7 @@ on its own port. Services with a Postgres schema apply migrations at startup.
 | gateway | 8000 | the only public API: JWT/PAT authentication, rate limits, CORS, request routing, platform settings, system pages |
 | identity | 8001 | users, sessions, MFA (TOTP), personal access tokens, bootstrap/registration policy |
 | organization | 8002 | organizations, members, roles, invitations |
-| project | 8003 | projects, `jp.yaml` desired state, project delete orchestration |
+| project | 8003 | projects, `perch.yaml` desired state, project delete orchestration |
 | notification | 8004 | SMTP delivery and delivery status |
 | repository | 8005 | GitHub App/token integration, webhooks, deploy keys |
 | deployment | 8006 | deployment records, strategies (rolling / blue-green), previews |

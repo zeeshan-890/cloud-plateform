@@ -21,13 +21,13 @@ shared kernel**; it is meant to stop accidents and ordinary misbehaviour, not a 
 | `no-new-privileges` | on |
 | Privileged / host network / host PID / host mounts / `docker.sock` | never; image references and options are validated |
 | PID limit | 512 |
-| Memory / CPU | from `jp.yaml` `resources` (default 512 MB / 1 CPU), capped by `RUNTIME_MAX_MEMORY_MB` / `RUNTIME_MAX_CPUS` |
+| Memory / CPU | from `perch.yaml` `resources` (default 512 MB / 1 CPU), capped by `RUNTIME_MAX_MEMORY_MB` / `RUNTIME_MAX_CPUS` |
 | Root filesystem | writable (applications need it) with `/tmp` as tmpfs |
 | Logs | `json-file`, 10 MB x 3 files |
-| Restart policy | per `jp.yaml` for apps, `unless-stopped` for add-ons, none for one-off jobs |
+| Restart policy | per `perch.yaml` for apps, `unless-stopped` for add-ons, none for one-off jobs |
 | Labels | `jp.managed=true`, `jp.org`, `jp.project`, `jp.deployment`, `jp.kind` + Traefik service port only. **No router labels**: routers come exclusively from the domain service. |
 
-The user inside the container is whatever the image defines; JP does not force a non-root user because many images require
+The user inside the container is whatever the image defines; CloudPerch does not force a non-root user because many images require
 root at start. Capability drop and `no-new-privileges` still apply to root inside the container.
 
 ## Data

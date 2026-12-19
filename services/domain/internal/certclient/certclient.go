@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
 )
 
 // Info is the subset of a certificate the domain API shows.

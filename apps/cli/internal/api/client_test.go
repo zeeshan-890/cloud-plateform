@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jp-cloud/jp/internal/config"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/config"
 )
 
 func TestTwoStepMFALogin(t *testing.T) {

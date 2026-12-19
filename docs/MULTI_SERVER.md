@@ -1,6 +1,6 @@
 # Multiple servers
 
-One JP Cloud installation can run projects on **more than one server**. The control plane (API, database, build, edge) stays on the
+One CloudPerch installation can run projects on **more than one server**. The control plane (API, database, build, edge) stays on the
 first server; additional servers run **whole projects** (the app, its add-ons and databases) and are reached over the private
 network. This page says exactly what that does and does not do.
 

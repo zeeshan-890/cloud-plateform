@@ -1,5 +1,5 @@
 /**
- * Single fetch wrapper for the JP Cloud gateway.
+ * Single fetch wrapper for the CloudPerch gateway.
  *  - bearer auth from the token store
  *  - 401 -> single-flight refresh -> retry once
  *  - AbortController support (pass `signal`)
@@ -223,7 +223,7 @@ export function createClient(cfg: ClientConfig) {
       });
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") throw new ApiError(0, "aborted", "Request cancelled");
-      throw new ApiError(0, "network", "Cannot reach the JP Cloud gateway. Check your connection.");
+      throw new ApiError(0, "network", "Cannot reach the CloudPerch gateway. Check your connection.");
     }
     if (res.status === 401 && !opts.anon && !retried) {
       const ok = await refreshSingleFlight();

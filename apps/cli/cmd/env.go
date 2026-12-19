@@ -30,7 +30,7 @@ var envListCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if envProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -73,7 +73,7 @@ var envSetCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if envProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -103,7 +103,7 @@ var envUnsetCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if envProjectID == "" {
 			return fmt.Errorf("--project is required")

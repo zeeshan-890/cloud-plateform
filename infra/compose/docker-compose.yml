@@ -1,4 +1,4 @@
-# JP Cloud — production Compose stack (single node).
+# CloudPerch — production Compose stack (single node).
 #
 # This file contains NO development defaults: every secret/identity value is required and the stack refuses
 # to start without it (compose `:?` required-variable syntax). Installers (install.sh / install.ps1) generate a complete `.env`.

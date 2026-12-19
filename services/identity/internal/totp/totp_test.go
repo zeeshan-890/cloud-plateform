@@ -46,14 +46,14 @@ func TestTOTPGenerationAndValidation(t *testing.T) {
 }
 
 func TestKeyURI(t *testing.T) {
-	uri := KeyURI("admin@example.com", "JP Cloud", "JBSWY3DPEHPK3PXP")
+	uri := KeyURI("admin@example.com", "CloudPerch", "JBSWY3DPEHPK3PXP")
 	if !strings.HasPrefix(uri, "otpauth://totp/") {
 		t.Errorf("expected otpauth:// prefix, got: %s", uri)
 	}
 	if !strings.Contains(uri, "secret=JBSWY3DPEHPK3PXP") {
 		t.Errorf("expected secret in query, got: %s", uri)
 	}
-	if !strings.Contains(uri, "issuer=JP+Cloud") {
+	if !strings.Contains(uri, "issuer=CloudPerch") {
 		t.Errorf("expected issuer in query, got: %s", uri)
 	}
 }

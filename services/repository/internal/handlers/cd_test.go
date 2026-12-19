@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jp-cloud/repository/internal/cd"
-	"github.com/jp-cloud/repository/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/cd"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/store"
 )
 
 const appSecret = "global-app-secret"

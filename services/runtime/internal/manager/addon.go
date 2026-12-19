@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/runtime/internal/dockerx"
-	"github.com/jp-cloud/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
 )
 
 var addonNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,40}$`)

@@ -10,16 +10,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jp-cloud/go-common/config"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/internalauth"
-	"github.com/jp-cloud/go-common/logging"
-	"github.com/jp-cloud/go-common/middleware"
-	redisx "github.com/jp-cloud/go-common/redis"
-	"github.com/jp-cloud/worker/internal/builder"
-	"github.com/jp-cloud/worker/internal/redact"
-	"github.com/jp-cloud/worker/internal/scan"
-	"github.com/jp-cloud/worker/internal/worker"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/config"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/logging"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	redisx "github.com/zeeshan-890/cloudperch/packages/go-common/redis"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/builder"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/redact"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/scan"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/worker"
 )
 
 func main() {

@@ -22,8 +22,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/gateway/internal/proxy"
-	"github.com/jp-cloud/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/services/gateway/internal/proxy"
 )
 
 // One-command server join.

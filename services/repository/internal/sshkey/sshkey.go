@@ -13,7 +13,7 @@ import (
 // GenerateEd25519 creates a new Ed25519 SSH keypair in OpenSSH format.
 func GenerateEd25519(comment string) (publicKey string, privateKeyPEM string, err error) {
 	if comment == "" {
-		comment = "jp-cloud-deploy-key"
+		comment = "cloudperch-deploy-key"
 	}
 	pub, priv, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {

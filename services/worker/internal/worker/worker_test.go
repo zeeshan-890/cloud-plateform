@@ -16,12 +16,12 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/jp-cloud/events"
-	"github.com/jp-cloud/worker/internal/gitx"
-	"github.com/jp-cloud/worker/internal/redact"
-	"github.com/jp-cloud/worker/internal/scan"
-	"github.com/jp-cloud/worker/internal/testutil"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/gitx"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/redact"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/scan"
+	"github.com/zeeshan-890/cloudperch/services/worker/internal/testutil"
 )
 
 const (
@@ -171,7 +171,7 @@ func job(sha, branch string) Job {
 const dockerfileSrc = "FROM alpine:3.20\nEXPOSE 8080\nCMD [\"sleep\",\"1\"]\n"
 
 func TestSuccessfulBuildPushesScansAndHandsOffToDeployment(t *testing.T) {
-	bare, sha := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "jp.yaml": "name: x\nruntime: docker\ndeploy:\n  port: 8080\n  healthcheck: /healthz\n"})
+	bare, sha := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "perch.yaml": "name: x\nruntime: docker\ndeploy:\n  port: 8080\n  healthcheck: /healthz\n"})
 	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	w := newWorker(t, s, d)
 	if out := w.Process(context.Background(), job(sha, "main")); out != Done {
@@ -190,7 +190,7 @@ func TestSuccessfulBuildPushesScansAndHandsOffToDeployment(t *testing.T) {
 		t.Fatalf("deployment patch = %v", dp)
 	}
 	if !strings.Contains(string(mustJSON(dp["jp_config"])), "/healthz") {
-		t.Fatalf("jp.yaml not forwarded: %v", dp["jp_config"])
+		t.Fatalf("perch.yaml not forwarded: %v", dp["jp_config"])
 	}
 	if len(s.images) != 1 {
 		t.Fatal("image not registered")
@@ -257,7 +257,7 @@ func TestBuildAndPushFailuresFailTheDeployment(t *testing.T) {
 }
 
 func TestSecurityBlockOnCritical(t *testing.T) {
-	bare, sha := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "jp.yaml": "security:\n  block_on_critical: true\n"})
+	bare, sha := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "perch.yaml": "security:\n  block_on_critical: true\n"})
 	vuln := func(context.Context, string) *scan.Summary {
 		return &scan.Summary{Scanner: "trivy", Status: scan.StatusVulnerable, Critical: 2, Counts: map[string]int{"CRITICAL": 2}, Findings: []scan.Finding{}}
 	}
@@ -305,13 +305,13 @@ func TestGeneratedDockerfileAndNoDetectionFails(t *testing.T) {
 }
 
 func TestJpYamlDockerfileAndContextAreHonouredAndConfined(t *testing.T) {
-	bare, sha := makeRepo(t, map[string]string{"app/docker/Prod.Dockerfile": dockerfileSrc, "jp.yaml": "build:\n  dockerfile: app/docker/Prod.Dockerfile\n  context: app\n"})
+	bare, sha := makeRepo(t, map[string]string{"app/docker/Prod.Dockerfile": dockerfileSrc, "perch.yaml": "build:\n  dockerfile: app/docker/Prod.Dockerfile\n  context: app\n"})
 	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	newWorker(t, s, d).Process(context.Background(), job(sha, "main"))
 	if len(d.builds) != 1 {
-		t.Fatalf("jp.yaml dockerfile not used: %v", s.last(s.buildPatch))
+		t.Fatalf("perch.yaml dockerfile not used: %v", s.last(s.buildPatch))
 	}
-	bare2, sha2 := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "jp.yaml": "build:\n  dockerfile: ../../../etc/passwd\n"})
+	bare2, sha2 := makeRepo(t, map[string]string{"Dockerfile": dockerfileSrc, "perch.yaml": "build:\n  dockerfile: ../../../etc/passwd\n"})
 	s2, d2 := newServices(t, testutil.FileURL(bare2)), &fakeDocker{}
 	newWorker(t, s2, d2).Process(context.Background(), job(sha2, "main"))
 	if len(d2.builds) != 0 || s2.last(s2.buildPatch)["status"] != "failed" {
@@ -432,15 +432,15 @@ func TestRunDrainsOnShutdown(t *testing.T) {
 // A monorepo: two projects of ONE repository, each building its own folder.
 func monorepo(t *testing.T) (bare, sha string) {
 	return makeRepo(t, map[string]string{
-		"jp.yaml":                             "deploy:\n  port: 1111\nbuild:\n  dockerfile: nowhere/Dockerfile\n", // the repo-root manifest must NOT leak into the sub-projects
+		"perch.yaml":                          "deploy:\n  port: 1111\nbuild:\n  dockerfile: nowhere/Dockerfile\n", // the repo-root manifest must NOT leak into the sub-projects
 		"backend/Dockerfile":                  dockerfileSrc,
-		"backend/jp.yaml":                     "deploy:\n  port: 8080\n",
+		"backend/perch.yaml":                  "deploy:\n  port: 8080\n",
 		"backend/main.go":                     "package main",
 		"frontend/package.json":               `{"scripts":{"start":"node s.js"},"dependencies":{"express":"4"}}`,
 		"frontend/s.js":                       "x",
 		"services/api/Dockerfile":             dockerfileSrc,
 		"services/api/docker/Prod.Dockerfile": "FROM alpine:3.20\nCMD [\"prod\"]\n",
-		"services/api/jp.yaml":                "build:\n  dockerfile: docker/Prod.Dockerfile\n  context: .\n",
+		"services/api/perch.yaml":             "build:\n  dockerfile: docker/Prod.Dockerfile\n  context: .\n",
 		"notes.txt":                           "a file, not a folder",
 	})
 }
@@ -448,7 +448,7 @@ func monorepo(t *testing.T) (bare, sha string) {
 func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 	bare, sha := monorepo(t)
 
-	// backend: its own Dockerfile, its own jp.yaml (port 8080), build context = backend/
+	// backend: its own Dockerfile, its own perch.yaml (port 8080), build context = backend/
 	s, d := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	s.rootDir = "backend"
 	if out := newWorker(t, s, d).Process(context.Background(), job(sha, "main")); out != Done {
@@ -462,7 +462,7 @@ func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 		t.Fatalf("context=%s dockerfile=%s (must both be inside backend/)", d.ctxDirs[0], d.dfPaths[0])
 	}
 	if cfg := string(mustJSON(s.last(s.depPatch)["jp_config"])); !strings.Contains(cfg, "8080") || strings.Contains(cfg, "1111") {
-		t.Fatalf("jp.yaml of the root dir must be used, not the repository's: %s", cfg)
+		t.Fatalf("perch.yaml of the root dir must be used, not the repository's: %s", cfg)
 	}
 	if !strings.Contains(s.logs.String(), "root directory: backend") {
 		t.Fatalf("log does not mention the root directory: %s", s.logs.String())
@@ -476,7 +476,7 @@ func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 		t.Fatalf("frontend build: ctx=%v files=%v patch=%v", d2.ctxDirs, d2.files, s2.last(s2.buildPatch))
 	}
 
-	// nested folder + jp.yaml paths are relative to the root directory
+	// nested folder + perch.yaml paths are relative to the root directory
 	s3, d3 := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	s3.rootDir = "services/api"
 	newWorker(t, s3, d3).Process(context.Background(), job(sha, "main"))
@@ -484,11 +484,11 @@ func TestRootDirectoryBuildsOnlyThatFolderOfAMonorepo(t *testing.T) {
 		t.Fatalf("nested root dir: dockerfiles=%v paths=%v patch=%v", d3.files, d3.dfPaths, s3.last(s3.buildPatch))
 	}
 
-	// without a root directory the repository root is built (and its jp.yaml applies)
+	// without a root directory the repository root is built (and its perch.yaml applies)
 	s4, d4 := newServices(t, testutil.FileURL(bare)), &fakeDocker{}
 	newWorker(t, s4, d4).Process(context.Background(), job(sha, "main"))
 	if len(d4.builds) != 0 || s4.last(s4.buildPatch)["status"] != "failed" || !strings.Contains(s4.last(s4.buildPatch)["error"].(string), "nowhere") {
-		t.Fatalf("repository root build must use the root jp.yaml: %v", s4.last(s4.buildPatch))
+		t.Fatalf("repository root build must use the root perch.yaml: %v", s4.last(s4.buildPatch))
 	}
 }
 

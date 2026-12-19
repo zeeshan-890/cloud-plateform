@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 
-	"github.com/jp-cloud/jp/internal/config"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/config"
 )
 
 type TokenResponse struct {

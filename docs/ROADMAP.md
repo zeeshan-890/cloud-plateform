@@ -1,6 +1,6 @@
 # Roadmap (not implemented)
 
-Nothing on this page exists in the code today. JP runs the control plane on one server and can place whole projects on other servers ([MULTI_SERVER.md](MULTI_SERVER.md)); the items below are what is still missing.
+Nothing on this page exists in the code today. CloudPerch runs the control plane on one server and can place whole projects on other servers ([MULTI_SERVER.md](MULTI_SERVER.md)); the items below are what is still missing.
 
 Ideas under consideration, in no particular order:
 

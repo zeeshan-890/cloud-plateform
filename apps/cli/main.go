@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/jp-cloud/jp/cmd"
+	"github.com/zeeshan-890/cloudperch/apps/cli/cmd"
 )
 
 func main() {

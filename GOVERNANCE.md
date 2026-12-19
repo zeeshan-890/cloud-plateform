@@ -1,6 +1,6 @@
 # Governance
 
-JP Cloud is currently maintained by one person, [@zeeshan-890](https://github.com/zeeshan-890), who reviews pull requests, makes releases and has the final say on scope and design.
+CloudPerch is currently maintained by one person, [@zeeshan-890](https://github.com/zeeshan-890), who reviews pull requests, makes releases and has the final say on scope and design.
 
 ## How decisions are made
 

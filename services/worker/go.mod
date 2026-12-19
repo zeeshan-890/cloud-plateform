@@ -1,11 +1,11 @@
-module github.com/jp-cloud/worker
+module github.com/zeeshan-890/cloudperch/services/worker
 
 go 1.27
 
 require (
 	github.com/alicebob/miniredis/v2 v2.32.1
-	github.com/jp-cloud/events v0.0.0
-	github.com/jp-cloud/go-common v0.0.0
+	github.com/zeeshan-890/cloudperch/packages/events v0.0.0
+	github.com/zeeshan-890/cloudperch/packages/go-common v0.0.0
 	github.com/redis/go-redis/v9 v9.7.3
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -19,6 +19,6 @@ require (
 	github.com/yuin/gopher-lua v1.1.1 // indirect
 )
 
-replace github.com/jp-cloud/go-common => ../../packages/go-common
+replace github.com/zeeshan-890/cloudperch/packages/go-common => ../../packages/go-common
 
-replace github.com/jp-cloud/events => ../../packages/events
+replace github.com/zeeshan-890/cloudperch/packages/events => ../../packages/events

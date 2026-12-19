@@ -15,14 +15,14 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/jp-cloud/gateway/internal/proxy"
-	"github.com/jp-cloud/go-common/clientip"
-	"github.com/jp-cloud/go-common/httpx"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/go-common/ratelimit"
-	"github.com/jp-cloud/go-common/revocation"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/clientip"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/ratelimit"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/revocation"
+	"github.com/zeeshan-890/cloudperch/services/gateway/internal/proxy"
 )
 
 // Config is everything the gateway needs from the environment.

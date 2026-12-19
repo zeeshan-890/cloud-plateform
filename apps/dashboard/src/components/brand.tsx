@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-/** JP Cloud mark: a 1U rack unit with a status lamp. */
+/** CloudPerch mark: a 1U rack unit with a status lamp. */
 export function BrandMark({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -33,7 +33,7 @@ export function Wordmark({ className }: { className?: string }) {
       <BrandMark />
       <span className="wordmark-text flex flex-col leading-none">
         <span className="text-[22px] font-bold uppercase tracking-[0.12em]" style={{ fontFamily: "var(--font-display)" }}>
-          JP Cloud
+          CloudPerch
         </span>
         <span className="label !text-[10.5px] !tracking-[0.3em]">Control room</span>
       </span>

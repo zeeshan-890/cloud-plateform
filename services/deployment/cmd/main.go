@@ -8,16 +8,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jp-cloud/deployment/internal/handlers"
-	"github.com/jp-cloud/deployment/internal/store"
-	"github.com/jp-cloud/go-common/config"
-	"github.com/jp-cloud/go-common/internalauth"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/logging"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/go-common/postgres"
-	redisx "github.com/jp-cloud/go-common/redis"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/config"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/logging"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/postgres"
+	redisx "github.com/zeeshan-890/cloudperch/packages/go-common/redis"
+	"github.com/zeeshan-890/cloudperch/services/deployment/internal/handlers"
+	"github.com/zeeshan-890/cloudperch/services/deployment/internal/store"
 )
 
 func main() {

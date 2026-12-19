@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/events"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/repository/internal/cd"
-	"github.com/jp-cloud/repository/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/cd"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/store"
 )
 
 const maxWebhookBody = 5 << 20

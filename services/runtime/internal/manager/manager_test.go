@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jp-cloud/runtime/internal/dockerx"
-	"github.com/jp-cloud/runtime/internal/testutil"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/testutil"
 )
 
 const (
@@ -499,7 +499,7 @@ func TestPortDetectionOrder(t *testing.T) {
 	}
 	res, err = r.m.Deploy(context.Background(), DeployRequest{OrgID: orgID, ProjectID: projID, ImageRef: "registry.local/app:3", Spec: Spec{Port: 4321}})
 	if err != nil || res.Port != 4321 {
-		t.Fatalf("jp.yaml port should win: %+v %v", res, err)
+		t.Fatalf("perch.yaml port should win: %+v %v", res, err)
 	}
 	if env := fmt.Sprint(r.fd.ByName(res.Instances[0].ContainerName).Body["Env"]); !strings.Contains(env, "PORT=4321") {
 		t.Errorf("PORT env = %s", env)

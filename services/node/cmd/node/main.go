@@ -1,4 +1,4 @@
-// Command node is the JP node agent.
+// Command node is the CloudPerch node agent.
 package main
 
 import (
@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jp-cloud/node/internal/agent"
+	"github.com/zeeshan-890/cloudperch/services/node/internal/agent"
 )
 
 func main() {

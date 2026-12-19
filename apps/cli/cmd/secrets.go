@@ -30,7 +30,7 @@ var secretsListCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if secretsProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -65,7 +65,7 @@ var secretsSetCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if secretsProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -92,7 +92,7 @@ var secretsUnsetCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if secretsProjectID == "" {
 			return fmt.Errorf("--project is required")

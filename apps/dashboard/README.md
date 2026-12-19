@@ -1,4 +1,4 @@
-# jp Dashboard
+# CloudPerch Dashboard
 
 Next.js console for the **jp** cloud platform.
 

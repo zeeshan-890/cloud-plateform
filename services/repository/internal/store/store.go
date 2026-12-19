@@ -10,9 +10,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/jp-cloud/repository/internal/cd"
-	"github.com/jp-cloud/repository/internal/secbox"
-	"github.com/jp-cloud/repository/internal/sshkey"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/cd"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/secbox"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/sshkey"
 )
 
 var (

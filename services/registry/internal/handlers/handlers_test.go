@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/registry/internal/regclient"
-	"github.com/jp-cloud/registry/internal/store"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/registry/internal/regclient"
+	"github.com/zeeshan-890/cloudperch/services/registry/internal/store"
 )
 
 const (

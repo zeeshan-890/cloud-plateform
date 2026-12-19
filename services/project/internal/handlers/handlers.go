@@ -16,13 +16,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/internalauth"
-	"github.com/jp-cloud/go-common/jpconfig"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/project/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/jpconfig"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/services/project/internal/store"
 )
 
 // CleanupTarget is a service that owns per-project resources and implements
@@ -441,7 +441,7 @@ func (h *Handler) cleanupOne(ctx context.Context, t CleanupTarget, projectID str
 	}
 }
 
-// ---------------------------------------------------------------- jp.yaml config
+// ---------------------------------------------------------------- perch.yaml config
 
 func (h *Handler) ApplyConfig(w http.ResponseWriter, r *http.Request) {
 	uid := middleware.UserIDFrom(r.Context())
@@ -528,7 +528,7 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 }
 
 // ConfigDrift compares a desired config with the last-applied one. POST a {config|manifest}
-// body for a key-by-key comparison, or GET ?desired_hash=<sha256 of raw jp.yaml> for a hash check.
+// body for a key-by-key comparison, or GET ?desired_hash=<sha256 of raw perch.yaml> for a hash check.
 func (h *Handler) ConfigDrift(w http.ResponseWriter, r *http.Request) {
 	uid := middleware.UserIDFrom(r.Context())
 	orgID := r.PathValue("orgId")
@@ -571,7 +571,7 @@ func (h *Handler) ConfigDrift(w http.ResponseWriter, r *http.Request) {
 	}
 	desired := r.URL.Query().Get("desired_hash")
 	if desired == "" {
-		httpx.Error(w, http.StatusBadRequest, "validation_error", "provide ?desired_hash=<sha256 of jp.yaml> or POST the desired config")
+		httpx.Error(w, http.StatusBadRequest, "validation_error", "provide ?desired_hash=<sha256 of perch.yaml> or POST the desired config")
 		return
 	}
 	drift := desired != p.JPConfigHash

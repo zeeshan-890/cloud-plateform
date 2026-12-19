@@ -1,4 +1,4 @@
-module github.com/jp-cloud/go-common
+module github.com/zeeshan-890/cloudperch/packages/go-common
 
 go 1.27
 

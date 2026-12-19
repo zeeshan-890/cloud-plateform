@@ -27,7 +27,7 @@ var dbListCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if dbProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -62,7 +62,7 @@ var dbCreateCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if dbProjectID == "" {
 			return fmt.Errorf("--project is required")
@@ -90,7 +90,7 @@ var dbDeleteCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if dbProjectID == "" {
 			return fmt.Errorf("--project is required")

@@ -11,16 +11,16 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/database/internal/addonclient"
-	"github.com/jp-cloud/database/internal/diagnostics"
-	"github.com/jp-cloud/database/internal/store"
-	"github.com/jp-cloud/events"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/internalauth"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeeshan-890/cloudperch/packages/events"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/services/database/internal/addonclient"
+	"github.com/zeeshan-890/cloudperch/services/database/internal/diagnostics"
+	"github.com/zeeshan-890/cloudperch/services/database/internal/store"
 )
 
 // Authz is implemented by *membership.Client.

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
 )
 
 // Check is one real security check.
@@ -337,7 +337,7 @@ func (s *Server) localNode(ctx context.Context) nodeInfo {
 func (s *Server) systemCluster(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{
 		"mode": "single-node",
-		"note": "JP Cloud runs on one node. Multi-node scheduling is not implemented.",
+		"note": "CloudPerch runs on one node. Multi-node scheduling is not implemented.",
 		"node": s.localNode(r.Context()),
 	})
 }

@@ -194,7 +194,7 @@ export function GitPanel() {
                 autoComplete="off"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                hint="For private repositories, and so JP Cloud can create the push webhook for you. Stored encrypted, never shown again."
+                hint="For private repositories, and so CloudPerch can create the push webhook for you. Stored encrypted, never shown again."
               />
               <Button type="submit" loading={busy} disabled={!cloneUrl.trim()}>Connect URL</Button>
             </div>

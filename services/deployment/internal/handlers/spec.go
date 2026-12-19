@@ -45,7 +45,7 @@ func parseCPUs(v any) float64 {
 	return 0
 }
 
-// SpecFromConfig derives the runtime spec from a deployment's jp.yaml snapshot:
+// SpecFromConfig derives the runtime spec from a deployment's perch.yaml snapshot:
 // deploy.port/healthcheck/replicas/restart, resources.memory/cpus, env + deploy.env.
 // Unknown or malformed values are ignored (the runtime clamps and validates again).
 func SpecFromConfig(raw json.RawMessage) map[string]any {

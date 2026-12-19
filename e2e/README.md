@@ -1,6 +1,6 @@
-# JP Cloud end-to-end suite
+# CloudPerch end-to-end suite
 
-A black-box Go test suite (module `github.com/jp-cloud/e2e`, standard library only). It talks to a **deployed** platform over HTTP
+A black-box Go test suite (module `github.com/zeeshan-890/cloudperch/e2e`, standard library only). It talks to a **deployed** platform over HTTP
 (`/api/v1`, Traefik edge) and, for infrastructure assertions, over **SSH** (`docker inspect`, `docker network ls`, the Traefik dynamic
 directory, `docker stats`). It never imports service code.
 

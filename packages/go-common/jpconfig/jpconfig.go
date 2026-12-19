@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// Manifest is the parsed jp.yaml desired state.
+// Manifest is the parsed perch.yaml desired state.
 type Manifest struct {
 	Name        string            `json:"name" yaml:"name"`
 	Description string            `json:"description,omitempty" yaml:"description,omitempty"`
@@ -39,7 +39,7 @@ var allowedRuntimes = map[string]bool{
 	"node22": true, "node": true,
 }
 
-// Validate checks the manifest against packages/jp-schema rules.
+// Validate checks the manifest against packages/perch-schema rules.
 func Validate(m *Manifest) error {
 	if m == nil {
 		return fmt.Errorf("manifest is nil")

@@ -42,7 +42,7 @@ persist() {
     $SUDO install -m 0755 "$self" "$dst"
     $SUDO tee "$unit" >/dev/null <<EOF
 [Unit]
-Description=JP Cloud: block container -> host connections
+Description=CloudPerch: block container -> host connections
 After=network-online.target docker.service firewalld.service iptables.service
 Wants=network-online.target
 

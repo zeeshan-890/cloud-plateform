@@ -13,10 +13,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/repository/internal/cd"
-	"github.com/jp-cloud/repository/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/cd"
+	"github.com/zeeshan-890/cloudperch/services/repository/internal/store"
 )
 
 // cdRequest carries the optional continuous-deployment settings of a connect / update request.
@@ -197,7 +197,7 @@ func (h *Handler) gh(ctx context.Context, method, path, token string, body any) 
 	return resp.StatusCode, b, nil
 }
 
-// ciEvents are the GitHub events JP Cloud needs: pushes and PRs deploy, check suites / workflow runs release "wait for CI".
+// ciEvents are the GitHub events CloudPerch needs: pushes and PRs deploy, check suites / workflow runs release "wait for CI".
 var ciEvents = []string{"push", "pull_request", "check_suite", "workflow_run"}
 
 // InstallWebhook (admin+) creates (or updates) the repository webhook on GitHub with this connection's secret.
@@ -294,7 +294,7 @@ func (h *Handler) InstallWebhook(w http.ResponseWriter, r *http.Request) {
 }
 
 var folderMarkers = map[string]bool{"Dockerfile": true, "package.json": true, "go.mod": true, "requirements.txt": true, "pom.xml": true,
-	"build.gradle": true, "Cargo.toml": true, "composer.json": true, "Gemfile": true, "jp.yaml": true, "jp.yml": true, "pyproject.toml": true}
+	"build.gradle": true, "Cargo.toml": true, "composer.json": true, "Gemfile": true, "perch.yaml": true, "perch.yml": true, "jp.yaml": true, "jp.yml": true, "pyproject.toml": true}
 
 // RepoFolders (admin+) lists the sub-folders of one directory of the repository so a root directory can be picked
 // instead of typed. It uses the connection's own credentials (token, GitHub App) or none for public repositories.

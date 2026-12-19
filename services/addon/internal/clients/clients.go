@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/addon/internal/driver"
-	"github.com/jp-cloud/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/services/addon/internal/driver"
 )
 
 // ErrExecUnsupported is returned when the runtime has no exec endpoint.

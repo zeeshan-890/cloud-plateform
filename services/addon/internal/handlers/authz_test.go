@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/jp-cloud/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
 )
 
 // testOrg is a fake organization + project service that answers the same internal endpoints the real

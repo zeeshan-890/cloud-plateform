@@ -5,8 +5,8 @@ import (
 	"os"
 	"text/tabwriter"
 
-	"github.com/jp-cloud/go-common/jpconfig"
 	"github.com/spf13/cobra"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/jpconfig"
 )
 
 var (
@@ -21,7 +21,7 @@ var (
 var deployCmd = &cobra.Command{
 	Use:   "deploy",
 	Short: "Create a deployment for a project",
-	Long:  "Creates a deployment via the API (queues a build). Reads local jp.yaml when present (validates + applies config, uses deploy.strategy).",
+	Long:  "Creates a deployment via the API (queues a build). Reads local perch.yaml when present (validates + applies config, uses deploy.strategy).",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, cfg, err := newClient()
 		if err != nil {
@@ -31,7 +31,7 @@ var deployCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if deployProjectID == "" {
 			return fmt.Errorf("--project is required (project id)")
@@ -42,26 +42,26 @@ var deployCmd = &cobra.Command{
 			"git_sha":    deploySHA,
 			"full_name":  deployFullName,
 			"clone_url":  deployCloneURL,
-			"message":    "jp deploy",
+			"message":    "perch deploy",
 		}
 		strategy := deployStrategy
 		if m, raw, err := loadLocalJPYAML(); err == nil {
 			if err := jpconfig.Validate(m); err != nil {
-				return fmt.Errorf("jp.yaml validation failed: %w", err)
+				return fmt.Errorf("perch.yaml validation failed: %w", err)
 			}
 			if _, err := client.ApplyProjectConfig(cfg.CurrentOrgID, deployProjectID, map[string]any{
 				"raw": raw, "manifest": m, "config": m.ToMap(),
 			}); err != nil {
-				return fmt.Errorf("apply jp.yaml: %w", err)
+				return fmt.Errorf("apply perch.yaml: %w", err)
 			}
-			fmt.Println("Applied local jp.yaml desired state.")
+			fmt.Println("Applied local perch.yaml desired state.")
 			if strategy == "" {
 				strategy = m.Strategy()
 			}
 			body["jp_config"] = m.ToMap()
-			body["message"] = "jp deploy (from jp.yaml)"
+			body["message"] = "perch deploy (from perch.yaml)"
 		} else if !os.IsNotExist(err) {
-			return fmt.Errorf("jp.yaml: %w", err)
+			return fmt.Errorf("perch.yaml: %w", err)
 		}
 		if strategy == "" {
 			strategy = "rolling"
@@ -97,7 +97,7 @@ var buildsCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if deployProjectID == "" {
 			return fmt.Errorf("--project is required (project id)")
@@ -131,7 +131,7 @@ var statusCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if deployProjectID == "" {
 			return fmt.Errorf("--project is required (project id)")
@@ -182,7 +182,7 @@ var rollbackCmd = &cobra.Command{
 			return err
 		}
 		if cfg.CurrentOrgID == "" {
-			return fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+			return fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 		}
 		if deployProjectID == "" {
 			return fmt.Errorf("--project is required (project id)")
@@ -216,7 +216,7 @@ func init() {
 	deployCmd.Flags().StringVar(&deploySHA, "sha", "HEAD", "Git SHA")
 	deployCmd.Flags().StringVar(&deployFullName, "repo", "", "GitHub full_name (owner/repo)")
 	deployCmd.Flags().StringVar(&deployCloneURL, "clone-url", "", "Git clone URL")
-	deployCmd.Flags().StringVar(&deployStrategy, "strategy", "", "Deploy strategy: rolling|blue_green (from jp.yaml if unset)")
+	deployCmd.Flags().StringVar(&deployStrategy, "strategy", "", "Deploy strategy: rolling|blue_green (from perch.yaml if unset)")
 
 	rootCmd.AddCommand(deployCmd, buildsCmd, statusCmd, rollbackCmd)
 }

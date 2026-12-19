@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/events"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeeshan-890/cloudperch/packages/events"
 )
 
 // RunConfig controls the consumer loop.

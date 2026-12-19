@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
 )
 
 // Area is a functional part of a project that access can be granted on separately.
@@ -26,7 +26,7 @@ const (
 	AreaLogs        Area = "logs"
 	AreaMetrics     Area = "metrics"
 	AreaRepository  Area = "repository" // git connection, deploy keys
-	AreaSettings    Area = "settings"   // rename, jp.yaml config, delete project
+	AreaSettings    Area = "settings"   // rename, perch.yaml config, delete project
 )
 
 // AllAreas lists every area (stable order, used by UIs and presets).

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/jp/internal/config"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/config"
 )
 
 // maxResponseBytes caps what the CLI will buffer from any API response.
@@ -115,7 +115,7 @@ func (c *Client) doRawOnce(method, path string, body any, auth bool, allowRefres
 	}
 	if auth {
 		if c.cfg.AccessToken == "" {
-			return nil, fmt.Errorf("not logged in; run `jp login`")
+			return nil, fmt.Errorf("not logged in; run `perch login`")
 		}
 		req.Header.Set("Authorization", "Bearer "+c.cfg.AccessToken)
 	}

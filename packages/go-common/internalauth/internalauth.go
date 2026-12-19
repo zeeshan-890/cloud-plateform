@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
 )
 
 // Header carries the shared internal token.

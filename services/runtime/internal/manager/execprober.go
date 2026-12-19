@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jp-cloud/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
 )
 
 // ExecProber runs probes inside the prober sidecar (busybox wget/nc) so they originate from a container that is

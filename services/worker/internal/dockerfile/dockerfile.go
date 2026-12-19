@@ -22,11 +22,11 @@ type Plan struct {
 	Port       int
 }
 
-// Options carry jp.yaml hints.
+// Options carry perch.yaml hints.
 type Options struct {
-	Runtime      string // jp.yaml runtime: nodejs|python|go|static|docker
-	Port         int    // jp.yaml deploy.port (0 = framework default)
-	BuildCommand string // jp.yaml build.command
+	Runtime      string // perch.yaml runtime: nodejs|python|go|static|docker
+	Port         int    // perch.yaml deploy.port (0 = framework default)
+	BuildCommand string // perch.yaml build.command
 }
 
 type pkgJSON struct {
@@ -77,7 +77,7 @@ func Detect(dir string, o Options) (*Plan, error) {
 		return staticPlan(dir, o, ""), nil
 	}
 	return nil, errors.New("no Dockerfile found and the project type could not be detected " +
-		"(supported: Node.js, Go, Python, static sites); add a Dockerfile or a jp.yaml with `runtime`")
+		"(supported: Node.js, Go, Python, static sites); add a Dockerfile or a perch.yaml with `runtime`")
 }
 
 func port(o Options, def int) int {

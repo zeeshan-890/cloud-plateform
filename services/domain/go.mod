@@ -1,12 +1,12 @@
-module github.com/jp-cloud/domain
+module github.com/zeeshan-890/cloudperch/services/domain
 
 go 1.27
 
 require (
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.9.2
-	github.com/jp-cloud/events v0.0.0
-	github.com/jp-cloud/go-common v0.0.0
+	github.com/zeeshan-890/cloudperch/packages/events v0.0.0
+	github.com/zeeshan-890/cloudperch/packages/go-common v0.0.0
 	github.com/miekg/dns v1.1.62
 	github.com/redis/go-redis/v9 v9.7.3
 	gopkg.in/yaml.v3 v3.0.1
@@ -29,6 +29,6 @@ require (
 	golang.org/x/tools v0.48.0 // indirect
 )
 
-replace github.com/jp-cloud/go-common => ../../packages/go-common
+replace github.com/zeeshan-890/cloudperch/packages/go-common => ../../packages/go-common
 
-replace github.com/jp-cloud/events => ../../packages/events
+replace github.com/zeeshan-890/cloudperch/packages/events => ../../packages/events

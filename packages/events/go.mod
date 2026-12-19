@@ -1,4 +1,4 @@
-module github.com/jp-cloud/events
+module github.com/zeeshan-890/cloudperch/packages/events
 
 go 1.27
 

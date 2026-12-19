@@ -30,7 +30,7 @@ func (c *Client) ListOrgs() ([]Org, error) {
 
 func (c *Client) ListProjects(orgID string) ([]Project, error) {
 	if orgID == "" {
-		return nil, fmt.Errorf("no organization selected; run `jp org use <slug|id>`")
+		return nil, fmt.Errorf("no organization selected; run `perch org use <slug|id>`")
 	}
 	path := fmt.Sprintf("/orgs/%s/projects", orgID)
 	raw, err := c.doRaw(http.MethodGet, path, nil, true)

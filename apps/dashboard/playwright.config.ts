@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 /**
- * Real end-to-end tests. They run against a deployed JP Cloud (gateway + dashboard + backends):
+ * Real end-to-end tests. They run against a deployed CloudPerch (gateway + dashboard + backends):
  *   BASE_URL=http://host:3000 E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npx playwright test
  * Nothing here mocks the network. (Mocked screenshots live in e2e-ui/visual, run with playwright.visual.config.ts.)
  */

@@ -11,8 +11,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jp-cloud/go-common/audit"
-	"github.com/jp-cloud/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/audit"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
 )
 
 type captureAudit struct {

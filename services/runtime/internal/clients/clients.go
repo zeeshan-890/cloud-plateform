@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/internalauth"
-	"github.com/jp-cloud/runtime/internal/manager"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/internalauth"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/manager"
 )
 
 // Secrets fetches the merged environment of a project from the secret service.

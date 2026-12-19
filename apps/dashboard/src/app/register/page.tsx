@@ -96,7 +96,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <AuthStage title="Create account" subtitle="Join your team on JP Cloud.">
+    <AuthStage title="Create account" subtitle="Join your team on CloudPerch.">
       <RegisterForm />
     </AuthStage>
   );

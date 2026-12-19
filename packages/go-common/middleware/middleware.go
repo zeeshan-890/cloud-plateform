@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/go-common/httpx"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
 )
 
 type ctxKey string

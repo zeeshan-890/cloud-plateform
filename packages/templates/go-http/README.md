@@ -1,6 +1,6 @@
-# jp Go HTTP starter
+# CloudPerch Go HTTP starter
 
-Minimal Go service scaffolded by `jp init --runtime go`.
+Minimal Go service scaffolded by `perch init --runtime go`.
 
 ## Run locally
 
@@ -12,10 +12,10 @@ go run .
 ## Deploy with jp
 
 ```bash
-jp login
-jp org use <slug>
-jp apply --project <project-id>
-jp deploy --project <project-id>
+perch login
+perch org use <slug>
+perch apply --project <project-id>
+perch deploy --project <project-id>
 ```
 
-Provision add-ons (Redis, Postgres, …) from the dashboard **Add-ons** page or `jp addon create`.
+Provision add-ons (Redis, Postgres, …) from the dashboard **Add-ons** page or `perch addon create`.

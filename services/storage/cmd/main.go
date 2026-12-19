@@ -10,16 +10,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jp-cloud/go-common/config"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/logging"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/go-common/postgres"
-	redisx "github.com/jp-cloud/go-common/redis"
-	"github.com/jp-cloud/storage/internal/handlers"
-	"github.com/jp-cloud/storage/internal/miniox"
-	"github.com/jp-cloud/storage/internal/store"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/config"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/logging"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/postgres"
+	redisx "github.com/zeeshan-890/cloudperch/packages/go-common/redis"
+	"github.com/zeeshan-890/cloudperch/services/storage/internal/handlers"
+	"github.com/zeeshan-890/cloudperch/services/storage/internal/miniox"
+	"github.com/zeeshan-890/cloudperch/services/storage/internal/store"
 )
 
 func envMB(key string, def int64) int64 {

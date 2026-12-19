@@ -1,6 +1,6 @@
 # Installation
 
-JP Cloud requires a Linux control plane (x86_64 or arm64) with Docker. See [additional servers](MULTI_SERVER.md) for project placement.
+CloudPerch requires a Linux control plane (x86_64 or arm64) with Docker. See [additional servers](MULTI_SERVER.md) for project placement.
 Supported by the installer: Oracle Linux / RHEL / Rocky / Alma / CentOS / Fedora, Debian, Ubuntu. macOS and Windows are
 for local development only (Docker Desktop).
 

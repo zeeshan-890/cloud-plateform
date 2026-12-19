@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/addon/internal/catalog"
-	"github.com/jp-cloud/addon/internal/clients"
-	"github.com/jp-cloud/addon/internal/driver"
-	"github.com/jp-cloud/addon/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/addon/internal/catalog"
+	"github.com/zeeshan-890/cloudperch/services/addon/internal/clients"
+	"github.com/zeeshan-890/cloudperch/services/addon/internal/driver"
+	"github.com/zeeshan-890/cloudperch/services/addon/internal/store"
 )
 
 // Error carries an HTTP-mappable failure.

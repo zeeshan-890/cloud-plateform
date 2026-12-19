@@ -8,16 +8,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jp-cloud/go-common/config"
-	"github.com/jp-cloud/go-common/httpx"
-	jwtutil "github.com/jp-cloud/go-common/jwt"
-	"github.com/jp-cloud/go-common/logging"
-	"github.com/jp-cloud/go-common/membership"
-	"github.com/jp-cloud/go-common/middleware"
-	redisx "github.com/jp-cloud/go-common/redis"
-	"github.com/jp-cloud/scheduler/internal/cron"
-	"github.com/jp-cloud/scheduler/internal/handlers"
-	"github.com/jp-cloud/scheduler/internal/loop"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/config"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	jwtutil "github.com/zeeshan-890/cloudperch/packages/go-common/jwt"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/logging"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/membership"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	redisx "github.com/zeeshan-890/cloudperch/packages/go-common/redis"
+	"github.com/zeeshan-890/cloudperch/services/scheduler/internal/cron"
+	"github.com/zeeshan-890/cloudperch/services/scheduler/internal/handlers"
+	"github.com/zeeshan-890/cloudperch/services/scheduler/internal/loop"
 )
 
 func main() {

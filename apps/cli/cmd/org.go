@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/jp-cloud/jp/internal/api"
-	"github.com/jp-cloud/jp/internal/config"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/api"
+	"github.com/zeeshan-890/cloudperch/apps/cli/internal/config"
 )
 
 var orgCmd = &cobra.Command{

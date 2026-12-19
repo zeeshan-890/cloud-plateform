@@ -1,6 +1,6 @@
 # Security policy
 
-JP Cloud runs and builds application code through the host Docker daemon. Review the [security model](docs/SECURITY.md) before exposing an installation to untrusted users.
+CloudPerch runs and builds application code through the host Docker daemon. Review the [security model](docs/SECURITY.md) before exposing an installation to untrusted users.
 
 ## Supported versions
 

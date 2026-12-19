@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jp-cloud/go-common/audit"
-	"github.com/jp-cloud/go-common/httpx"
-	"github.com/jp-cloud/go-common/middleware"
-	"github.com/jp-cloud/go-common/secretbox"
-	"github.com/jp-cloud/identity/internal/store"
-	"github.com/jp-cloud/identity/internal/totp"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/audit"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/httpx"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/middleware"
+	"github.com/zeeshan-890/cloudperch/packages/go-common/secretbox"
+	"github.com/zeeshan-890/cloudperch/services/identity/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/identity/internal/totp"
 )
 
 func subtleEq(a, b []byte) bool { return subtle.ConstantTimeCompare(a, b) == 1 }
@@ -150,7 +150,7 @@ func (h *Handler) SetupMFA(w http.ResponseWriter, r *http.Request) {
 	h.audit(r, audit.Event{ActorID: user.ID, Action: "mfa.setup_started", Resource: "user", ResourceID: user.ID})
 	httpx.JSON(w, http.StatusOK, map[string]any{
 		"secret":      secret,
-		"otpauth_uri": totp.KeyURI(user.Email, "JP Cloud", secret),
+		"otpauth_uri": totp.KeyURI(user.Email, "CloudPerch", secret),
 	})
 }
 

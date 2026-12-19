@@ -11,11 +11,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jp-cloud/runtime/internal/dockerx"
-	"github.com/jp-cloud/runtime/internal/store"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/dockerx"
+	"github.com/zeeshan-890/cloudperch/services/runtime/internal/store"
 )
 
-// Spec is the per-deployment runtime configuration (from jp.yaml / the deployment).
+// Spec is the per-deployment runtime configuration (from perch.yaml / the deployment).
 type Spec struct {
 	Port                int               `json:"port"`
 	HealthPath          string            `json:"health_path"`
@@ -366,7 +366,7 @@ func upstreamURLs(node *store.Node, ins []*store.Instance) []string {
 	return out
 }
 
-// detectPort: jp.yaml spec -> PORT secret -> image ExposedPorts -> image PORT env -> 3000.
+// detectPort: perch.yaml spec -> PORT secret -> image ExposedPorts -> image PORT env -> 3000.
 func (m *Manager) detectPort(ctx context.Context, req DeployRequest, secretEnv map[string]string) (int, error) {
 	if req.Spec.Port > 0 {
 		return req.Spec.Port, nil
